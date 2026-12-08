@@ -9,3 +9,6 @@
 * Use .crx file
 ### Firefox
 * Use .xpi file
+## Features
+* Reenables the download button on document pages
+* Hides embedded ads (feed placements) on all Studydrive pages

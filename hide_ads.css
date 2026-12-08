@@ -1,0 +1,23 @@
+.feed-placement {
+    display: none !important;
+}
+
+/* Separate rule so browsers without :has() support still apply the one above */
+div:has(> .feed-placement) {
+    display: none !important;
+}
+
+/* "Download documents with Premium" promo card */
+div:has(> .bg-gradient-light-blue-400 .logo-studydrive-premium) {
+    display: none !important;
+}
+
+/* Sidebar "Go Premium" button */
+#premium-button {
+    display: none !important;
+}
+
+/* Separate rule: also hide the section wrapper with its "Premium" heading */
+div:has(> #premium-button) {
+    display: none !important;
+}

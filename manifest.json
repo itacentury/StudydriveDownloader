@@ -1,8 +1,8 @@
 {
     "manifest_version": 3,
     "name": "Studydrive Downloader",
-    "version": "1.3.1",
-    "description": "Reenables Studydrive download button",
+    "version": "1.4.0",
+    "description": "Reenables Studydrive download button and hides embedded ads",
     "browser_specific_settings": {
       "gecko": {
         "id": "studydrivedownloader@julicentury.com",
@@ -23,6 +23,15 @@
         ],
         "css": [
           "spinner.css"
+        ],
+        "run_at": "document_start"
+      },
+      {
+        "matches": [
+          "*://www.studydrive.net/*"
+        ],
+        "css": [
+          "hide_ads.css"
         ],
         "run_at": "document_start"
       }
