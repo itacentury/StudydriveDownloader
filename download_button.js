@@ -82,9 +82,14 @@ async function initialize() {
     titleFileExtension = titleparts.length > 1 ? titleparts.pop() : null;
     //    console.log("titleFileExentsion:" + titleFileExtension);
     encodedName = titleFileExtension !== null ? documentId + "." + titleFileExtension : encodeURIComponent(title);
-    docInfo = await getDocInfo(documentId);
-    alternativeName = getDocNameAndSaveId(docInfo);
-    setLoading(false);
+    try {
+        docInfo = await getDocInfo(documentId);
+        alternativeName = getDocNameAndSaveId(docInfo);
+    } catch (e) {
+        console.error(e);
+    } finally {
+        setLoading(false);
+    }
 }
 
 function setLoading(loading) {
