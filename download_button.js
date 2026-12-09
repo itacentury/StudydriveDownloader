@@ -86,11 +86,8 @@ async function initialize() {
         currentURL = window.location.href;
         urlparts = currentURL.split('/');
         documentId = urlparts[urlparts.length - 1];
-        const lastDot = title.lastIndexOf('.');
-        const suffix = title.slice(lastDot + 1);
-        // Titles like "Kapitel 3. Zusammenfassung" contain dots that do not start an extension
-        titleFileExtension = lastDot > 0 && /^(?=.*[a-z])[a-z0-9]{1,5}$/i.test(suffix) ? suffix : null;
-        titleBase = titleFileExtension !== null ? title.slice(0, lastDot) : title;
+        titleFileExtension = getExtension(title);
+        titleBase = titleFileExtension !== null ? title.slice(0, -(titleFileExtension.length + 1)) : title;
         encodedName = titleFileExtension !== null ? documentId + "." + titleFileExtension : encodeURIComponent(title);
         docInfo = await getDocInfo(documentId);
         alternativeName = getDocNameAndSaveId(docInfo);
@@ -99,6 +96,13 @@ async function initialize() {
     } finally {
         setLoading(false);
     }
+}
+
+// Names like "Kapitel 3. Zusammenfassung" or "Übung 3.1" contain dots that do not start an extension
+function getExtension(name) {
+    const dot = name?.lastIndexOf(".") ?? -1;
+    const suffix = dot > 0 ? name.slice(dot + 1) : "";
+    return /^(?=.*[a-z])[a-z0-9]{1,5}$/i.test(suffix) ? suffix : null;
 }
 
 function setLoading(loading) {
@@ -194,7 +198,7 @@ async function downloadDocument() {
                 alert(`Download failed (HTTP ${fileResponse.status}).${hint}`);
                 return;
             }
-            const altExt = alternativeName?.includes(".") ? alternativeName.split(".").pop() : null;
+            const altExt = getExtension(alternativeName);
             saveBlob(await fileResponse.blob(), titleFileExtension !== null ? title : `${title}.${altExt ?? "pdf"}`);
         } catch (e) {
             console.error(e);
