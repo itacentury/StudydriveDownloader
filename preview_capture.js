@@ -8,14 +8,22 @@
         window.postMessage({ source: MESSAGE_SOURCE, bytes }, window.location.origin);
     }
 
+    // Viewers may load large files in chunks (HTTP 206); only whole PDFs are useful
+    function isFullPdf(status, bytes) {
+        if (status !== 200 || bytes.byteLength < 4) return false;
+        return String.fromCharCode(...new Uint8Array(bytes, 0, 4)) === "%PDF";
+    }
+
     const originalFetch = window.fetch;
     window.fetch = async function (input, init) {
         const response = await originalFetch.apply(this, arguments);
         try {
             const url = input instanceof Request ? input.url : String(input);
-            if (response.ok && PREVIEW_URL.test(url)) {
+            if (response.status === 200 && PREVIEW_URL.test(url)) {
                 // Not awaited, so the viewer gets its response without delay
-                response.clone().arrayBuffer().then(post).catch(console.error);
+                response.clone().arrayBuffer()
+                    .then(bytes => { if (isFullPdf(response.status, bytes)) post(bytes); })
+                    .catch(console.error);
             }
         } catch (e) {
             console.error(e);
@@ -29,10 +37,9 @@
             if (PREVIEW_URL.test(String(url))) {
                 this.addEventListener("load", async () => {
                     try {
-                        if (this.status !== 200) return;
-                        const body = this.response;
-                        if (body instanceof ArrayBuffer) post(body);
-                        else if (body instanceof Blob) post(await body.arrayBuffer());
+                        let body = this.response;
+                        if (body instanceof Blob) body = await body.arrayBuffer();
+                        if (body instanceof ArrayBuffer && isFullPdf(this.status, body)) post(body);
                     } catch (e) {
                         console.error(e);
                     }
