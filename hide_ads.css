@@ -21,3 +21,8 @@ div:has(> .bg-gradient-light-blue-400 .logo-studydrive-premium) {
 div:has(> #premium-button) {
     display: none !important;
 }
+
+/* Fullscreen premium spotlight modal on document pages */
+.doc-fullscreen-spotlight {
+    display: none !important;
+}
