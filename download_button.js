@@ -89,16 +89,19 @@ async function initialize() {
     if (initialized) return;
     initialized = true;
     try {
-        title = document.querySelector("h1")
-            .textContent.trim();
         currentURL = window.location.href;
         urlparts = currentURL.split('/');
         documentId = urlparts[urlparts.length - 1];
+        // A failed request must not prevent the title fallback below
+        docInfo = await getDocInfo(documentId).catch(e => {
+            console.error(e);
+            return null;
+        });
+        alternativeName = getDocNameAndSaveId(docInfo);
+        title = document.querySelector("h1")?.textContent.trim() || alternativeName || documentId;
         titleFileExtension = getExtension(title);
         titleBase = titleFileExtension !== null ? title.slice(0, -(titleFileExtension.length + 1)) : title;
         encodedName = titleFileExtension !== null ? documentId + "." + titleFileExtension : encodeURIComponent(title);
-        docInfo = await getDocInfo(documentId);
-        alternativeName = getDocNameAndSaveId(docInfo);
     } catch (e) {
         console.error(e);
     } finally {
