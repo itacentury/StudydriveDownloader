@@ -146,6 +146,7 @@ async function downloadDocument() {
 
         if (items.docId === undefined) {
             alert("Please try downloading a pdf document as your first download!");
+            setLoading(false);
             return;
         }
 
@@ -162,23 +163,51 @@ async function downloadDocument() {
             urlString = `https://cdn.studydrive.net/d/prod/documents/${documentId}/original/${alternativeName}?token=${token}`;
             fileResponse = await fetch(urlString);
         }
-        let fileBlob = await fileResponse.blob();
-
-        let fileURL = URL.createObjectURL(fileBlob);
-
-        // create <a> tag dynamically
-        let fileLink = document.createElement('a');
-        fileLink.href = fileURL;
-
-        // it forces the name of the downloaded file
-        if (titleFileExtension === null) {
-            fileLink.download = title + ".pdf";
-        } else fileLink.download = title;
-
-        // triggers the click event
-        fileLink.click();
+        if (!fileResponse.ok) {
+            await offerPreview();
+            setLoading(false);
+            return;
+        }
+        saveBlob(await fileResponse.blob());
 
         setLoading(false);
 
     });
+}
+
+async function offerPreview() {
+    const docJson = await getDocInfo(documentId);
+    const previewUrl = docJson?.data?.file_preview;
+    if (!previewUrl) {
+        alert("This document cannot be downloaded: the original file is not available.");
+        return;
+    }
+    const pages = docJson.data.number_of_pages;
+    const wanted = confirm(
+        `The original file of this document is not available.\n\n` +
+        `Download the preview instead? It may contain only some of the ${pages} pages.`
+    );
+    if (!wanted) return;
+    const previewResponse = await fetch(previewUrl);
+    if (!previewResponse.ok) {
+        alert("The preview could not be downloaded either.");
+        return;
+    }
+    saveBlob(await previewResponse.blob());
+}
+
+function saveBlob(fileBlob) {
+    let fileURL = URL.createObjectURL(fileBlob);
+
+    // create <a> tag dynamically
+    let fileLink = document.createElement('a');
+    fileLink.href = fileURL;
+
+    // it forces the name of the downloaded file
+    if (titleFileExtension === null) {
+        fileLink.download = title + ".pdf";
+    } else fileLink.download = title;
+
+    // triggers the click event
+    fileLink.click();
 }
