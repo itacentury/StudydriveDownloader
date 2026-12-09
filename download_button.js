@@ -192,7 +192,8 @@ async function downloadDocument() {
                 alert(`Download failed (HTTP ${fileResponse.status}).`);
                 return;
             }
-            saveBlob(await fileResponse.blob(), titleFileExtension === null ? title + ".pdf" : title);
+            const altExt = alternativeName?.includes(".") ? alternativeName.split(".").pop() : null;
+            saveBlob(await fileResponse.blob(), titleFileExtension !== null ? title : `${title}.${altExt ?? "pdf"}`);
         } catch (e) {
             console.error(e);
             alert("Download failed: " + e.message);
