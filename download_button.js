@@ -172,7 +172,7 @@ async function downloadDocument() {
                 alert(`Download failed (HTTP ${fileResponse.status}).`);
                 return;
             }
-            saveBlob(await fileResponse.blob());
+            saveBlob(await fileResponse.blob(), titleFileExtension === null ? title + ".pdf" : title);
         } catch (e) {
             console.error(e);
             alert("Download failed: " + e.message);
@@ -200,10 +200,13 @@ async function offerPreview() {
         alert("The preview could not be downloaded either.");
         return;
     }
-    saveBlob(await previewResponse.blob());
+    const previewBlob = await previewResponse.blob();
+    const base = titleFileExtension ? titleparts.join('.') : title;
+    const ext = previewBlob.type.split('/')[1] || 'pdf';
+    saveBlob(previewBlob, `${base} (preview).${ext}`);
 }
 
-function saveBlob(fileBlob) {
+function saveBlob(fileBlob, fileName) {
     let fileURL = URL.createObjectURL(fileBlob);
 
     // create <a> tag dynamically
@@ -211,9 +214,7 @@ function saveBlob(fileBlob) {
     fileLink.href = fileURL;
 
     // it forces the name of the downloaded file
-    if (titleFileExtension === null) {
-        fileLink.download = title + ".pdf";
-    } else fileLink.download = title;
+    fileLink.download = fileName;
 
     // triggers the click event
     fileLink.click();
