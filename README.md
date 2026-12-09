@@ -36,5 +36,5 @@ Loading the zip instead of `manifest.json` is needed when Firefox runs as Flatpa
 
 ## Credits
 
-- The download feature is based on the extension by equirinya, extracted from its `.crx` file.
+- The download feature is based on the extension by equirinya ([source](https://chrome-stats.com/d/ohkccfdaajijclbgagenjjejkffbmkmo)), extracted from its `.crx` file.
 - The `.xpi` was signed by Mozilla for this fork.
