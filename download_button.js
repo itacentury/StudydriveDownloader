@@ -188,13 +188,11 @@ async function downloadDocument() {
                 return;
             }
             if (!fileResponse.ok) {
+                const authFailed = [401, 403].includes(fileResponse.status);
                 // The token comes from the stored docId; drop it so a working one is stored next time
-                if ([401, 403].includes(fileResponse.status)) {
-                    chrome.storage.local.remove("docId");
-                    alert(`Download failed (HTTP ${fileResponse.status}). Reload the page and try again.`);
-                    return;
-                }
-                alert(`Download failed (HTTP ${fileResponse.status}).`);
+                if (authFailed) chrome.storage.local.remove("docId");
+                const hint = authFailed ? " Reload the page and try again." : "";
+                alert(`Download failed (HTTP ${fileResponse.status}).${hint}`);
                 return;
             }
             const altExt = alternativeName?.includes(".") ? alternativeName.split(".").pop() : null;
