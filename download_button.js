@@ -1,4 +1,5 @@
 const MUT_SELECTOR = '[data-specific-auth-trigger="download"]';
+const EXT_BY_MIME = { "application/pdf": "pdf", "image/png": "png", "image/jpeg": "jpg" };
 
 let clonedButton;
 let title;
@@ -203,7 +204,8 @@ async function offerPreview() {
     }
     const previewBlob = await previewResponse.blob();
     const base = titleFileExtension ? titleparts.join('.') : title;
-    const ext = previewBlob.type.split('/')[1] || 'pdf';
+    const mime = previewBlob.type.split(";")[0].trim();
+    const ext = EXT_BY_MIME[mime] ?? "pdf";
     saveBlob(previewBlob, `${base} (preview).${ext}`);
 }
 
