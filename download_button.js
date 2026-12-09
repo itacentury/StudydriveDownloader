@@ -190,9 +190,10 @@ async function offerPreview() {
         return;
     }
     const pages = docJson.data.number_of_pages;
+    const pageCount = Number.isInteger(pages) ? `${pages} ` : "";
     const wanted = confirm(
         `The original file of this document is not available.\n\n` +
-        `Download the preview instead? It may contain only some of the ${pages} pages.`
+        `Download the preview instead? It may contain only some of the ${pageCount}pages.`
     );
     if (!wanted) return;
     const previewResponse = await fetch(previewUrl);
