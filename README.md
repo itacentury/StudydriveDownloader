@@ -15,11 +15,13 @@ Browser extension that makes Studydrive usable again: it brings back the downloa
 
 ### Firefox
 
-Install the signed `.xpi` file. Firefox asks for confirmation; afterwards the extension is installed permanently.
+Download the signed `.xpi` file from the [latest release](https://github.com/itacentury/StudydriveDownloader/releases/latest) and open it in Firefox. Firefox asks for confirmation; afterwards the extension is installed permanently.
 
 ### Chrome
 
-Install the `.crx` file.
+1. Clone or download this repository.
+2. Open `chrome://extensions` and enable **Developer mode**.
+3. Click **Load unpacked** and select the repository folder.
 
 ## Development
 
