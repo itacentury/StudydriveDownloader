@@ -218,4 +218,5 @@ function saveBlob(fileBlob, fileName) {
 
     // triggers the click event
     fileLink.click();
+    setTimeout(() => URL.revokeObjectURL(fileURL), 0);
 }
