@@ -12,6 +12,13 @@ let encodedName;
 let alternativeName;
 let docInfo;
 let initialized = false;
+// PDF bytes loaded by Studydrive's viewer, sent by preview_capture.js
+let capturedPreview = null;
+
+window.addEventListener("message", event => {
+    if (event.source !== window || event.data?.source !== "studydrive-enhancer-preview") return;
+    capturedPreview = event.data.bytes;
+});
 
 const spinnerDiv = document.createElement("div");
 spinnerDiv.className = "download-spinner";
@@ -199,17 +206,21 @@ async function offerPreview() {
     // The preview URL carries a token that may have expired since page load
     const info = await getDocInfo(documentId) ?? docInfo;
     const previewUrl = info?.data?.file_preview;
-    if (!previewUrl) {
+    if (!previewUrl && !capturedPreview) {
         alert("This document cannot be downloaded: the original file is not available.");
         return;
     }
-    const pages = info.data.number_of_pages;
+    const pages = info?.data?.number_of_pages;
     const pageCount = Number.isInteger(pages) ? `${pages} ` : "";
     const wanted = confirm(
         `The original file of this document is not available.\n\n` +
         `Download the preview instead? It may contain only some of the ${pageCount}pages.`
     );
     if (!wanted) return;
+    if (capturedPreview) {
+        saveBlob(new Blob([capturedPreview], { type: "application/pdf" }), `${titleBase} (preview).pdf`);
+        return;
+    }
     const previewResponse = await fetch(previewUrl);
     if (!previewResponse.ok) {
         alert("The preview could not be downloaded either.");
