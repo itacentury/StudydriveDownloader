@@ -143,35 +143,36 @@ async function downloadDocument() {
     setLoading(true);
 
     chrome.storage.local.get(["docId"], async items => {
+        try {
+            if (items.docId === undefined) {
+                alert("Please try downloading a pdf document as your first download!");
+                return;
+            }
 
-        if (items.docId === undefined) {
-            alert("Please try downloading a pdf document as your first download!");
+            let token = await getToken(items.docId);
+
+            let urlString = `https://cdn.studydrive.net/d/prod/documents/${documentId}/original/${encodedName}?token=${token}`;
+            //        console.log(urlString);
+
+            let fileResponse = await fetch(urlString);
+            //        console.log("fileResponse");
+            //        console.log(fileResponse);
+            if (fileResponse.status === 404) {
+                token = await getToken(items.docId);
+                urlString = `https://cdn.studydrive.net/d/prod/documents/${documentId}/original/${alternativeName}?token=${token}`;
+                fileResponse = await fetch(urlString);
+            }
+            if (!fileResponse.ok) {
+                await offerPreview();
+                return;
+            }
+            saveBlob(await fileResponse.blob());
+        } catch (e) {
+            console.error(e);
+            alert("Download failed: " + e.message);
+        } finally {
             setLoading(false);
-            return;
         }
-
-        let token = await getToken(items.docId);
-
-        let urlString = `https://cdn.studydrive.net/d/prod/documents/${documentId}/original/${encodedName}?token=${token}`;
-        //        console.log(urlString);
-
-        let fileResponse = await fetch(urlString);
-        //        console.log("fileResponse");
-        //        console.log(fileResponse);
-        if (fileResponse.status === 404) {
-            token = await getToken(items.docId);
-            urlString = `https://cdn.studydrive.net/d/prod/documents/${documentId}/original/${alternativeName}?token=${token}`;
-            fileResponse = await fetch(urlString);
-        }
-        if (!fileResponse.ok) {
-            await offerPreview();
-            setLoading(false);
-            return;
-        }
-        saveBlob(await fileResponse.blob());
-
-        setLoading(false);
-
     });
 }
 
