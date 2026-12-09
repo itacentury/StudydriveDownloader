@@ -170,7 +170,11 @@ async function downloadDocument() {
             }
             if (!fileResponse.ok) {
                 // The token comes from the stored docId; drop it so a working one is stored next time
-                if ([401, 403].includes(fileResponse.status)) chrome.storage.local.remove("docId");
+                if ([401, 403].includes(fileResponse.status)) {
+                    chrome.storage.local.remove("docId");
+                    alert(`Download failed (HTTP ${fileResponse.status}). Reload the page and try again.`);
+                    return;
+                }
                 alert(`Download failed (HTTP ${fileResponse.status}).`);
                 return;
             }
