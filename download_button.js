@@ -162,8 +162,14 @@ async function downloadDocument() {
                 urlString = `https://cdn.studydrive.net/d/prod/documents/${documentId}/original/${alternativeName}?token=${token}`;
                 fileResponse = await fetch(urlString);
             }
-            if (!fileResponse.ok) {
+            if (fileResponse.status === 404) {
                 await offerPreview();
+                return;
+            }
+            if (!fileResponse.ok) {
+                // The token comes from the stored docId; drop it so a working one is stored next time
+                if ([401, 403].includes(fileResponse.status)) chrome.storage.local.remove("docId");
+                alert(`Download failed (HTTP ${fileResponse.status}).`);
                 return;
             }
             saveBlob(await fileResponse.blob());
