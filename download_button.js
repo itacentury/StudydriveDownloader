@@ -157,14 +157,14 @@ function getDocNameAndSaveId(docJson) {
 }
 
 async function getToken(docId) {
-    let docJson = await getDocInfo(docId);
-    if (docJson !== null) {
-        const previewUrl = docJson["data"]["file_preview"];
-        if (previewUrl !== undefined && previewUrl.startsWith("https://cdn.studydrive.net") && previewUrl.includes("token")) {
-            const previewUrlObj = new URL(previewUrl);
-            const token = previewUrlObj.searchParams.get('token');
-            return token;
-        }
+    const docJson = await getDocInfo(docId);
+    // May be temporary (e.g. 429 or 5xx), so the caller must not drop the stored docId
+    if (docJson === null) throw new Error("the document info could not be loaded");
+    const previewUrl = docJson["data"]["file_preview"];
+    if (previewUrl !== undefined && previewUrl.startsWith("https://cdn.studydrive.net") && previewUrl.includes("token")) {
+        const previewUrlObj = new URL(previewUrl);
+        const token = previewUrlObj.searchParams.get('token');
+        return token;
     }
     return null;
 }
