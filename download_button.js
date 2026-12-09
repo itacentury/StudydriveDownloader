@@ -17,8 +17,16 @@ let capturedPreview = null;
 
 window.addEventListener("message", event => {
     if (event.source !== window || event.data?.source !== "studydrive-enhancer-preview") return;
-    capturedPreview = event.data.bytes;
+    // Any page script can post this message, so only accept PDFs and keep the largest one
+    const bytes = event.data.bytes;
+    if (!startsWithPdf(bytes)) return;
+    if (!capturedPreview || bytes.byteLength > capturedPreview.byteLength) capturedPreview = bytes;
 });
+
+function startsWithPdf(bytes) {
+    if (!(bytes?.byteLength >= 4)) return false;
+    return String.fromCharCode(...new Uint8Array(bytes, 0, 4)) === "%PDF";
+}
 
 const spinnerDiv = document.createElement("div");
 spinnerDiv.className = "download-spinner";
