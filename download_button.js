@@ -88,7 +88,7 @@ async function initialize() {
     const lastDot = title.lastIndexOf('.');
     const suffix = title.slice(lastDot + 1);
     // Titles like "Kapitel 3. Zusammenfassung" contain dots that do not start an extension
-    titleFileExtension = lastDot > 0 && /^[a-z0-9]{1,5}$/i.test(suffix) ? suffix : null;
+    titleFileExtension = lastDot > 0 && /^(?=.*[a-z])[a-z0-9]{1,5}$/i.test(suffix) ? suffix : null;
     titleBase = titleFileExtension !== null ? title.slice(0, lastDot) : title;
     encodedName = titleFileExtension !== null ? documentId + "." + titleFileExtension : encodeURIComponent(title);
     try {
