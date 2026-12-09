@@ -165,7 +165,7 @@ async function downloadDocument() {
                 return;
             }
 
-            let token = await getToken(items.docId);
+            const token = await getToken(items.docId);
             if (!token) {
                 chrome.storage.local.remove("docId");
                 alert("Download failed: no access token. Reload the page and try again.");
@@ -179,7 +179,6 @@ async function downloadDocument() {
             //        console.log("fileResponse");
             //        console.log(fileResponse);
             if (fileResponse.status === 404 && alternativeName) {
-                token =await getToken(items.docId);
                 urlString = `https://cdn.studydrive.net/d/prod/documents/${documentId}/original/${alternativeName}?token=${token}`;
                 fileResponse = await fetch(urlString);
             }
