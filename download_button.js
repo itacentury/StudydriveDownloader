@@ -166,6 +166,11 @@ async function downloadDocument() {
             }
 
             let token = await getToken(items.docId);
+            if (!token) {
+                chrome.storage.local.remove("docId");
+                alert("Download failed: no access token. Reload the page and try again.");
+                return;
+            }
 
             let urlString = `https://cdn.studydrive.net/d/prod/documents/${documentId}/original/${encodedName}?token=${token}`;
             //        console.log(urlString);
