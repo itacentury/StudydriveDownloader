@@ -213,17 +213,19 @@ async function offerPreview() {
         alert("This document cannot be downloaded: the original file is not available.");
         return;
     }
-    const pages = info?.data?.number_of_pages;
-    const pageCount = Number.isInteger(pages) ? `${pages} ` : "";
-    const wanted = confirm(
-        `The original file of this document is not available.\n\n` +
-        `Download the preview instead? It may contain only some of the ${pageCount}pages.`
-    );
-    if (!wanted) return;
+    const notAvailable = "The original file of this document is not available.";
     if (capturedPreview) {
+        if (!confirm(`${notAvailable}\n\nDownload the PDF loaded by the document viewer instead?`)) return;
         saveBlob(new Blob([capturedPreview], { type: "application/pdf" }), `${titleBase} (preview).pdf`);
         return;
     }
+    const pages = info?.data?.number_of_pages;
+    const pageCount = Number.isInteger(pages) ? `${pages} ` : "";
+    const wanted = confirm(
+        `${notAvailable}\n\n` +
+        `Download the preview instead? It may contain only some of the ${pageCount}pages.`
+    );
+    if (!wanted) return;
     const previewResponse = await fetch(previewUrl);
     if (!previewResponse.ok) {
         alert("The preview could not be downloaded either.");
