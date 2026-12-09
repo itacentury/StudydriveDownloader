@@ -3,6 +3,7 @@
     "name": "Studydrive Enhancer",
     "version": "1.4.0",
     "description": "Reenables Studydrive download button and hides ads and premium promotions",
+    "minimum_chrome_version": "111",
     "browser_specific_settings": {
       "gecko": {
         "id": "studydrivedownloader@julicentury.com",
