@@ -1,6 +1,6 @@
 {
     "manifest_version": 3,
-    "name": "Studydrive Downloader",
+    "name": "Studydrive Enhancer",
     "version": "1.4.0",
     "description": "Reenables Studydrive download button and hides embedded ads",
     "browser_specific_settings": {
