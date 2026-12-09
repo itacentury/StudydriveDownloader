@@ -1,5 +1,19 @@
 const MUT_SELECTOR = '[data-specific-auth-trigger="download"]';
 
+let clonedButton;
+let title;
+let currentURL;
+let urlparts;
+let documentId;
+let titleparts;
+let titleFileExtension;
+let encodedName;
+let alternativeName;
+let initialized = false;
+
+const spinnerDiv = document.createElement("div");
+spinnerDiv.className = "download-spinner";
+
 const mo = new MutationObserver(onMutation);
 // in case the content script was injected after the page is partially loaded
 onMutation([{
@@ -54,17 +68,6 @@ function replaceButton(downloadButton) {
     }
 }
 
-let clonedButton;
-let title;
-let currentURL;
-let urlparts;
-let documentId;
-let titleparts;
-let titleFileExtension;
-let encodedName;
-let alternativeName;
-let initialized = false;
-
 async function initialize() {
     if (initialized) return;
     initialized = true;
@@ -80,9 +83,6 @@ async function initialize() {
     alternativeName = await getDocNameAndSaveId(documentId);
     setLoading(false);
 }
-
-const spinnerDiv = document.createElement("div");
-spinnerDiv.className = "download-spinner";
 
 function setLoading(loading) {
     //    console.log("loading"+loading);
