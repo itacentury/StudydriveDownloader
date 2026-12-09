@@ -178,8 +178,8 @@ async function downloadDocument() {
             let fileResponse = await fetch(urlString);
             //        console.log("fileResponse");
             //        console.log(fileResponse);
-            if (fileResponse.status === 404) {
-                token = await getToken(items.docId);
+            if (fileResponse.status === 404 && alternativeName) {
+                token =await getToken(items.docId);
                 urlString = `https://cdn.studydrive.net/d/prod/documents/${documentId}/original/${alternativeName}?token=${token}`;
                 fileResponse = await fetch(urlString);
             }
