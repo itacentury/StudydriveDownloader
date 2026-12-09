@@ -221,5 +221,6 @@ function saveBlob(fileBlob, fileName) {
 
     // triggers the click event
     fileLink.click();
-    setTimeout(() => URL.revokeObjectURL(fileURL), 0);
+    // The download starts asynchronously; Firefox may drop it if the URL is revoked too early
+    setTimeout(() => URL.revokeObjectURL(fileURL), 10_000);
 }
