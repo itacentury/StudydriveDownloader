@@ -6,7 +6,7 @@ let title;
 let currentURL;
 let urlparts;
 let documentId;
-let titleparts;
+let titleBase;
 let titleFileExtension;
 let encodedName;
 let alternativeName;
@@ -74,13 +74,15 @@ async function initialize() {
     if (initialized) return;
     initialized = true;
     title = document.querySelector("h1")
-        .textContent;
+        .textContent.trim();
     currentURL = window.location.href;
     urlparts = currentURL.split('/');
     documentId = urlparts[urlparts.length - 1];
-    titleparts = title.split('.');
-    titleFileExtension = titleparts.length > 1 ? titleparts.pop() : null;
-    //    console.log("titleFileExentsion:" + titleFileExtension);
+    const lastDot = title.lastIndexOf('.');
+    const suffix = title.slice(lastDot + 1);
+    // Titles like "Kapitel 3. Zusammenfassung" contain dots that do not start an extension
+    titleFileExtension = lastDot > 0 && /^[a-z0-9]{1,5}$/i.test(suffix) ? suffix : null;
+    titleBase = titleFileExtension !== null ? title.slice(0, lastDot) : title;
     encodedName = titleFileExtension !== null ? documentId + "." + titleFileExtension : encodeURIComponent(title);
     try {
         docInfo = await getDocInfo(documentId);
@@ -214,10 +216,9 @@ async function offerPreview() {
         return;
     }
     const previewBlob = await previewResponse.blob();
-    const base = titleFileExtension ? titleparts.join('.') : title;
     const mime = previewBlob.type.split(";")[0].trim();
     const ext = EXT_BY_MIME[mime] ?? "pdf";
-    saveBlob(previewBlob, `${base} (preview).${ext}`);
+    saveBlob(previewBlob, `${titleBase} (preview).${ext}`);
 }
 
 function saveBlob(fileBlob, fileName) {
