@@ -9,6 +9,7 @@ let titleparts;
 let titleFileExtension;
 let encodedName;
 let alternativeName;
+let docInfo;
 let initialized = false;
 
 const spinnerDiv = document.createElement("div");
@@ -80,7 +81,8 @@ async function initialize() {
     titleFileExtension = titleparts.length > 1 ? titleparts.pop() : null;
     //    console.log("titleFileExentsion:" + titleFileExtension);
     encodedName = titleFileExtension !== null ? documentId + "." + titleFileExtension : encodeURIComponent(title);
-    alternativeName = await getDocNameAndSaveId(documentId);
+    docInfo = await getDocInfo(documentId);
+    alternativeName = getDocNameAndSaveId(docInfo);
     setLoading(false);
 }
 
@@ -110,13 +112,12 @@ async function getDocInfo(docId) {
     return null;
 }
 
-async function getDocNameAndSaveId(docId) {
-    let docJson = await getDocInfo(docId);
+function getDocNameAndSaveId(docJson) {
     if (docJson !== null) {
         const previewUrl = docJson["data"]["file_preview"];
         if (previewUrl !== undefined && previewUrl.startsWith("https://cdn.studydrive.net") && previewUrl.includes("token")) {
             chrome.storage.local.set({
-                docId
+                docId: documentId
             });
         }
         //        console.log(docJson);
@@ -183,13 +184,12 @@ async function downloadDocument() {
 }
 
 async function offerPreview() {
-    const docJson = await getDocInfo(documentId);
-    const previewUrl = docJson?.data?.file_preview;
+    const previewUrl = docInfo?.data?.file_preview;
     if (!previewUrl) {
         alert("This document cannot be downloaded: the original file is not available.");
         return;
     }
-    const pages = docJson.data.number_of_pages;
+    const pages = docInfo.data.number_of_pages;
     const pageCount = Number.isInteger(pages) ? `${pages} ` : "";
     const wanted = confirm(
         `The original file of this document is not available.\n\n` +
