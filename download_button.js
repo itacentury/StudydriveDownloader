@@ -185,12 +185,14 @@ async function downloadDocument() {
 }
 
 async function offerPreview() {
-    const previewUrl = docInfo?.data?.file_preview;
+    // The preview URL carries a token that may have expired since page load
+    const info = await getDocInfo(documentId) ?? docInfo;
+    const previewUrl = info?.data?.file_preview;
     if (!previewUrl) {
         alert("This document cannot be downloaded: the original file is not available.");
         return;
     }
-    const pages = docInfo.data.number_of_pages;
+    const pages = info.data.number_of_pages;
     const pageCount = Number.isInteger(pages) ? `${pages} ` : "";
     const wanted = confirm(
         `The original file of this document is not available.\n\n` +
