@@ -217,24 +217,21 @@ async function downloadDocument(button) {
 
             let urlString = `https://cdn.studydrive.net/d/prod/documents/${doc.id}/original/${doc.encodedName}?token=${token}`;
             let fileResponse = await fetch(urlString);
+            // The token was just issued, so a refusal concerns this file, not the stored docId.
+            // S3-like CDNs answer 403 for missing objects too.
+            const isMissing = response => [403, 404].includes(response.status);
             let usedAlternative = false;
-            if (fileResponse.status === 404 && doc.altName) {
+            if (isMissing(fileResponse) && doc.altName) {
                 urlString = `https://cdn.studydrive.net/d/prod/documents/${doc.id}/original/${encodeURIComponent(doc.altName)}?token=${token}`;
                 fileResponse = await fetch(urlString);
                 usedAlternative = true;
             }
-            if (fileResponse.status === 404) {
+            if (isMissing(fileResponse)) {
                 await offerPreview(doc);
                 return;
             }
             if (!fileResponse.ok) {
-                const authFailed = [401, 403].includes(fileResponse.status);
-                // Drop a stored docId that no longer works, so a working one is stored next time
-                if (authFailed && usesStoredId) dropStoredId(tokenDocId);
-                const hint = !authFailed ? ""
-                    : usesStoredId ? " Open any PDF document once, then try again."
-                    : " Reload the page and try again.";
-                alert(`Download failed (HTTP ${fileResponse.status}).${hint}`);
+                alert(`Download failed (HTTP ${fileResponse.status}).`);
                 return;
             }
             // The name that was found on the CDN knows the real file type best
