@@ -2,6 +2,7 @@
 """Check updates.json, which installed copies read from main as soon as it is merged."""
 
 import argparse
+import http.client
 import json
 import sys
 import urllib.error
@@ -31,6 +32,9 @@ def missing_asset(url: str) -> str | None:
     # Neither are other connection errors, e.g. ConnectionResetError or RemoteDisconnected
     except OSError as error:
         return str(error)
+    # Nor are protocol errors from a broken server or proxy; str(BadStatusLine("")) is only "''"
+    except http.client.HTTPException as error:
+        return f"{type(error).__name__}: {error}"
 
 
 def main() -> None:
