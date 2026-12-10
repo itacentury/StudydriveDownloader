@@ -35,7 +35,7 @@ def missing_asset(url: str) -> str | None:
     except http.client.IncompleteRead as error:
         return repr(error)
     except http.client.HTTPException as error:
-        return f"{type(error).__name__}: {error}"
+        return f"{type(error).__name__}: {error}" if str(error) else type(error).__name__
 
 
 def main() -> None:
