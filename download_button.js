@@ -94,7 +94,7 @@ async function initialize() {
     if (initialized) return;
     initialized = true;
     try {
-        documentId = location.pathname.split("/").pop();
+        documentId = location.pathname.split("/").filter(Boolean).pop();
         // A failed request must not prevent the title fallback below
         docInfo = await getDocInfo(documentId).catch(e => {
             console.error(e);
