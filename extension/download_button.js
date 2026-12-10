@@ -140,7 +140,9 @@ async function loadDocument(path) {
     });
     rememberTokenDoc(info, id);
     const altName = getFilename(info);
-    // After a navigation the heading belongs to another document
+    // After a navigation the heading belongs to another document. Known limit: the same path does not
+    // prove that Studydrive has already rendered the new heading; reading it after getDocInfo makes
+    // that unlikely. Of the API fields used here, only the CDN filename could replace it
     const heading = location.pathname === path ? document.querySelector("h1")?.textContent.trim() : null;
     const title = heading || altName || id;
     const rawExt = getExtension(title);
