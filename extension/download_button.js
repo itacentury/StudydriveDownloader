@@ -150,26 +150,27 @@ async function getDocInfo(docId) {
     return null;
 }
 
+function hasTokenPreview(docJson) {
+    const previewUrl = docJson?.data?.file_preview;
+    return typeof previewUrl === "string" && previewUrl.startsWith("https://cdn.studydrive.net") && previewUrl.includes("token");
+}
+
 function getDocNameAndSaveId(docJson) {
-    if (docJson !== null) {
-        const previewUrl = docJson["data"]["file_preview"];
-        if (previewUrl !== undefined && previewUrl.startsWith("https://cdn.studydrive.net") && previewUrl.includes("token")) {
-            chrome.storage.local.set({
-                docId: documentId
-            });
-        }
-        //        console.log(docJson);
-        return docJson["data"]["filename"];
+    if (hasTokenPreview(docJson)) {
+        chrome.storage.local.set({
+            docId: documentId
+        });
     }
-    return null;
+    const filename = docJson?.data?.filename;
+    return typeof filename === "string" && filename ? filename : null;
 }
 
 async function getToken(docId) {
     const docJson = await getDocInfo(docId);
     // May be temporary (e.g. 429 or 5xx), so the caller must not drop the stored docId
     if (docJson === null) throw new Error("the document info could not be loaded");
-    const previewUrl = docJson["data"]["file_preview"];
-    if (previewUrl !== undefined && previewUrl.startsWith("https://cdn.studydrive.net") && previewUrl.includes("token")) {
+    if (hasTokenPreview(docJson)) {
+        const previewUrl = docJson.data.file_preview;
         const previewUrlObj = new URL(previewUrl);
         const token = previewUrlObj.searchParams.get('token');
         return token;
