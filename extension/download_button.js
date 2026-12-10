@@ -238,7 +238,9 @@ async function downloadDocument(button) {
                 const authFailed = [401, 403].includes(fileResponse.status);
                 // Drop a stored docId that no longer works, so a working one is stored next time
                 if (authFailed && usesStoredId) dropStoredId(tokenDocId);
-                const hint = authFailed ? " Reload the page and try again." : "";
+                const hint = !authFailed ? ""
+                    : usesStoredId ? " Open any PDF document once, then try again."
+                    : " Reload the page and try again.";
                 alert(`Download failed (HTTP ${fileResponse.status}).${hint}`);
                 return;
             }
