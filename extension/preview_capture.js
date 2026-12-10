@@ -46,10 +46,14 @@
     const originalOpen = XMLHttpRequest.prototype.open;
     XMLHttpRequest.prototype.open = function (method, url) {
         try {
-            if (isPreviewUrl(String(url))) {
+            // Set on every open(), since a reused XHR may load a different URL next time
+            this.__sdeIsPreview = isPreviewUrl(String(url));
+            // One listener per XHR, otherwise a reused one would post the same PDF several times
+            if (this.__sdeIsPreview && !this.__sdeHooked) {
+                this.__sdeHooked = true;
                 this.addEventListener("load", async () => {
                     try {
-                        if (this.status !== 200) return;
+                        if (!this.__sdeIsPreview || this.status !== 200) return;
                         let body = this.response;
                         if (body instanceof Blob) body = await body.arrayBuffer();
                         if (body instanceof ArrayBuffer && startsWithPdf(body)) post(body);
