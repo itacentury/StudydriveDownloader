@@ -1,7 +1,6 @@
 const MUT_SELECTOR = '[data-specific-auth-trigger="download"]';
 const EXT_BY_MIME = { "application/pdf": "pdf", "image/png": "png", "image/jpeg": "jpg" };
 
-let clonedButton;
 let title;
 let documentId;
 let titleBase;
@@ -37,9 +36,6 @@ function startsWithPdf(bytes) {
     return String.fromCharCode(...new Uint8Array(bytes, 0, 4)) === "%PDF";
 }
 
-const spinnerDiv = document.createElement("div");
-spinnerDiv.className = "download-spinner";
-
 const mo = new MutationObserver(onMutation);
 // in case the content script was injected after the page is partially loaded
 onMutation([{
@@ -74,14 +70,16 @@ function observe() {
 }
 
 function replaceButton(downloadButton) {
-    clonedButton = downloadButton.cloneNode(true);
-    clonedButton.removeAttribute('data-specific-auth-trigger');
-    downloadButton.parentNode.replaceChild(clonedButton, downloadButton);
+    const clone = downloadButton.cloneNode(true);
+    clone.removeAttribute('data-specific-auth-trigger');
+    downloadButton.parentNode.replaceChild(clone, downloadButton);
 
-    clonedButton.addEventListener('click', downloadDocument);
-    clonedButton.appendChild(spinnerDiv);
-    setLoading(true);
-    const start = () => initialize().finally(() => setLoading(false));
+    const spinner = document.createElement("div");
+    spinner.className = "download-spinner";
+    clone.appendChild(spinner);
+    clone.addEventListener('click', () => downloadDocument(clone));
+    setLoading(clone, true);
+    const start = () => initialize().finally(() => setLoading(clone, false));
     if (document.readyState !== 'loading') {
         start();
     } else {
@@ -126,15 +124,9 @@ function getExtension(name) {
     return /^(?=.*[a-z])[a-z0-9]{1,5}$/i.test(suffix) ? suffix : null;
 }
 
-function setLoading(loading) {
-    //    console.log("loading"+loading);
-    if (loading) {
-        spinnerDiv.style.display = 'block';
-        clonedButton.disabled = true;
-    } else {
-        spinnerDiv.style.display = 'none';
-        clonedButton.disabled = false;
-    }
+function setLoading(button, loading) {
+    button.querySelector(".download-spinner").style.display = loading ? "block" : "none";
+    button.disabled = loading;
 }
 
 async function getDocInfo(docId) {
@@ -183,9 +175,9 @@ async function getToken(docId) {
     return null;
 }
 
-async function downloadDocument() {
-    if (clonedButton.disabled) return;
-    setLoading(true);
+async function downloadDocument(button) {
+    if (button.disabled) return;
+    setLoading(button, true);
 
     chrome.storage.local.get(["docId"], async items => {
         try {
@@ -240,7 +232,7 @@ async function downloadDocument() {
             console.error(e);
             alert("Download failed: " + e.message);
         } finally {
-            setLoading(false);
+            setLoading(button, false);
         }
     });
 }
