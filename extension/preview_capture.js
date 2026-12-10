@@ -15,7 +15,8 @@
         }
         const host = parsed.hostname;
         const isStudydrive = host === "studydrive.net" || host.endsWith(".studydrive.net");
-        return isStudydrive && parsed.pathname.startsWith("/file-preview");
+        const path = parsed.pathname;
+        return isStudydrive && (path === "/file-preview" || path.startsWith("/file-preview/"));
     }
 
     // path is the page that started the request; Studydrive may navigate before the body arrives
