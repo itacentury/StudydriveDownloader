@@ -52,9 +52,11 @@ Check the Python tooling with `uv run ruff format --check && uv run ruff check &
 3. Check out the tag with `git checkout v<version>` and build the zip with `uv run build_release.py`. The script
    packs the working tree and refuses to run while `extension/` has uncommitted changes or `HEAD` is not tagged
    `v<version>`. Builds of the same tag are byte-identical.
-4. Upload the zip in the [Firefox Add-on Developer Hub](https://addons.mozilla.org/developers/) as a self-distributed ("On your own") version and download the signed `.xpi`.
+4. Upload the zip in the [Firefox Add-on Developer Hub](https://addons.mozilla.org/developers/) as a self-distributed ("On your own") version, download the signed `.xpi` and rename it to `studydrive-enhancer-<version>.xpi`.
 5. Publish the GitHub release for the tag with the signed `.xpi` attached, so that the [latest release](https://github.com/itacentury/StudydriveDownloader/releases/latest) link points to it:
-   `gh release create v<version> <signed-file>.xpi --generate-notes`
+   `gh release create v<version> studydrive-enhancer-<version>.xpi --generate-notes`
+6. Add the version to `updates.json` on `main`, with the release asset's download URL as `update_link`. Installed
+   copies check this file through `update_url` in the manifest and update themselves.
 
 ## Credits
 
