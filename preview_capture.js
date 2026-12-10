@@ -5,7 +5,6 @@
     const MESSAGE_SOURCE = "studydrive-enhancer-preview";
 
     function post(bytes) {
-        console.debug("captured preview", bytes.byteLength);
         window.postMessage({ source: MESSAGE_SOURCE, bytes, path: location.pathname }, window.location.origin);
     }
 
