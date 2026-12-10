@@ -201,9 +201,11 @@ async function downloadDocument() {
             let fileResponse = await fetch(urlString);
             //        console.log("fileResponse");
             //        console.log(fileResponse);
+            let usedAlternative = false;
             if (fileResponse.status === 404 && alternativeName) {
                 urlString = `https://cdn.studydrive.net/d/prod/documents/${documentId}/original/${encodeURIComponent(alternativeName)}?token=${token}`;
                 fileResponse = await fetch(urlString);
+                usedAlternative = true;
             }
             if (fileResponse.status === 404) {
                 await offerPreview();
@@ -217,8 +219,12 @@ async function downloadDocument() {
                 alert(`Download failed (HTTP ${fileResponse.status}).${hint}`);
                 return;
             }
+            // The name that was found on the CDN knows the real file type best
             const altExt = getExtension(alternativeName);
-            saveBlob(await fileResponse.blob(), titleFileExtension !== null ? title : `${title}.${altExt ?? "pdf"}`);
+            const ext = usedAlternative
+                ? altExt ?? titleFileExtension ?? "pdf"
+                : titleFileExtension ?? altExt ?? "pdf";
+            saveBlob(await fileResponse.blob(), `${titleBase}.${ext}`);
         } catch (e) {
             console.error(e);
             alert("Download failed: " + e.message);
