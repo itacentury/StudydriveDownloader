@@ -117,6 +117,7 @@ async function initialize() {
 }
 
 // Names like "Kapitel 3. Zusammenfassung" or "Übung 3.1" contain dots that do not start an extension
+// Known false positives: "Folien v2.final" gives "final", "Vorlesung 1-3.Teil" gives "Teil"
 function getExtension(name) {
     const dot = name?.lastIndexOf(".") ?? -1;
     const suffix = dot > 0 ? name.slice(dot + 1) : "";
