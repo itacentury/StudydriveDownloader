@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Pack the extension folder into a zip for addons.mozilla.org or temporary loading."""
 
+import argparse
 import json
 import subprocess
+import sys
 import zipfile
 from pathlib import Path
 
@@ -11,6 +13,24 @@ EXTENSION_DIR = ROOT / "extension"
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--dev", action="store_true", help="pack uncommitted changes too, for local testing only"
+    )
+    args = parser.parse_args()
+
+    # The working tree is packed, so uncommitted edits would silently end up in a release
+    if not args.dev:
+        changes = subprocess.run(
+            ["git", "status", "--porcelain", "--", "extension"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+        if changes:
+            sys.exit(f"extension/ has uncommitted changes, commit them or pass --dev:\n{changes}")
+
     manifest = json.loads((EXTENSION_DIR / "manifest.json").read_text(encoding="utf-8"))
     output = ROOT / f"studydrive-enhancer-{manifest['version']}.zip"
 

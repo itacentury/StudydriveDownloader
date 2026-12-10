@@ -32,9 +32,9 @@ Requires Chrome 111 or newer.
 
 Load the extension temporarily in Firefox:
 
-1. Pack the source files with `uv run build_release.py` (requires [uv](https://docs.astral.sh/uv/)). This creates
-   `studydrive-enhancer-<version>.zip` in the repository root. It packs the tracked files of `extension/` as they are
-   in the working tree, uncommitted edits included.
+1. Pack the source files with `uv run build_release.py --dev` (requires [uv](https://docs.astral.sh/uv/)). This
+   creates `studydrive-enhancer-<version>.zip` in the repository root. It packs the tracked files of `extension/` as
+   they are in the working tree, uncommitted edits included. Without `--dev` the script refuses uncommitted changes.
 2. Open `about:debugging#/runtime/this-firefox` and choose **Load Temporary Add-on…**.
 3. Select the zip file. After every change, rebuild the zip and reload the extension.
 
@@ -50,7 +50,7 @@ Check the Python tooling with `uv run ruff format --check && uv run ruff check &
 2. Tag the release on the up-to-date `main` branch:
    `git tag v<version>` and `git push origin v<version>`
 3. Check out the tag with `git checkout v<version>` and build the zip with `uv run build_release.py`. The script
-   packs the working tree, so make sure `git status` shows no changes, otherwise uncommitted edits end up in the release.
+   packs the working tree and refuses to run while `extension/` has uncommitted changes.
 4. Upload the zip in the [Firefox Add-on Developer Hub](https://addons.mozilla.org/developers/) as a self-distributed ("On your own") version and download the signed `.xpi`.
 5. Publish the GitHub release for the tag with the signed `.xpi` attached, so that the [latest release](https://github.com/itacentury/StudydriveDownloader/releases/latest) link points to it:
    `gh release create v<version> <signed-file>.xpi --generate-notes`
