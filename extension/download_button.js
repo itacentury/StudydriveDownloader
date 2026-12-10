@@ -9,12 +9,13 @@ let titleFileExtension;
 let encodedName;
 let alternativeName;
 let docInfo;
-let initialized = false;
+// Pending or finished initialize() for documentPath
+let initPromise = null;
 // PDF bytes loaded by Studydrive's viewer, sent by preview_capture.js
 let capturedPreview = null;
 // Studydrive may switch documents without reloading, so a capture is only valid for its page
 let capturedPath = null;
-// The page documentId and titleBase belong to, since initialize() runs only once
+// The page documentId and titleBase belong to; Studydrive may navigate without reloading
 let documentPath = null;
 
 window.addEventListener("message", event => {
@@ -46,8 +47,9 @@ onMutation([{
 }]);
 observe();
 
+// Keeps observing, so a button re-rendered by Studydrive is replaced again.
+// The clones lose the trigger attribute and therefore never match.
 function onMutation(mutations) {
-    let stopped;
     for (const {
             addedNodes
         }
@@ -55,18 +57,13 @@ function onMutation(mutations) {
         for (const n of addedNodes) {
             if (n.tagName) {
                 if (n.matches(MUT_SELECTOR)) {
-                    stopped = true;
-                    mo.disconnect();
                     replaceButton(n);
                 } else if (n.firstElementChild && n.querySelector(MUT_SELECTOR)) {
-                    stopped = true;
-                    mo.disconnect();
                     for (const el of n.querySelectorAll(MUT_SELECTOR)) replaceButton(el);
                 }
             }
         }
     }
-    //    if (stopped) observe();
 }
 
 function observe() {
@@ -84,26 +81,33 @@ function replaceButton(downloadButton) {
     clonedButton.addEventListener('click', downloadDocument);
     clonedButton.appendChild(spinnerDiv);
     setLoading(true);
+    const start = () => initialize().finally(() => setLoading(false));
     if (document.readyState !== 'loading') {
-        initialize();
+        start();
     } else {
-        document.addEventListener('DOMContentLoaded', function() {
-            initialize();
-        });
+        document.addEventListener('DOMContentLoaded', start);
     }
 }
 
-async function initialize() {
-    if (initialized) return;
-    initialized = true;
+// Loads the document state once per page path; never rejects
+function initialize() {
+    if (initPromise && documentPath === location.pathname) return initPromise;
+    documentPath = location.pathname;
+    documentId = documentPath.split("/").filter(Boolean).pop();
+    initPromise = loadDocument(documentPath);
+    return initPromise;
+}
+
+async function loadDocument(path) {
     try {
-        documentPath = location.pathname;
-        documentId = documentPath.split("/").filter(Boolean).pop();
         // A failed request must not prevent the title fallback below
-        docInfo = await getDocInfo(documentId).catch(e => {
+        const info = await getDocInfo(documentId).catch(e => {
             console.error(e);
             return null;
         });
+        // A newer initialize() for another page took over meanwhile
+        if (path !== documentPath) return;
+        docInfo = info;
         alternativeName = getDocNameAndSaveId(docInfo);
         title = document.querySelector("h1")?.textContent.trim() || alternativeName || documentId;
         titleFileExtension = getExtension(title);
@@ -111,8 +115,6 @@ async function initialize() {
         encodedName = titleFileExtension !== null ? documentId + "." + titleFileExtension : encodeURIComponent(title);
     } catch (e) {
         console.error(e);
-    } finally {
-        setLoading(false);
     }
 }
 
@@ -184,6 +186,8 @@ async function downloadDocument() {
 
     chrome.storage.local.get(["docId"], async items => {
         try {
+            // Studydrive may have navigated to another document since the last initialize()
+            await initialize();
             if (items.docId === undefined) {
                 alert("Please try downloading a pdf document as your first download!");
                 return;
