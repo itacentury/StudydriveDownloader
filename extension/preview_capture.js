@@ -19,9 +19,16 @@
         return isStudydrive && (path === "/file-preview" || path.startsWith("/file-preview/"));
     }
 
-    // path is the page that started the request; Studydrive may navigate before the body arrives
-    function post(bytes, path) {
-        window.postMessage({ source: MESSAGE_SOURCE, bytes, path }, window.location.origin);
+    // Only document pages have a viewer; other pages may load previews as thumbnails
+    function isDocPath(path) {
+        return /\/doc\//.test(path);
+    }
+
+    // path is the page that started the request; Studydrive may navigate before the body arrives.
+    // transfer moves the buffer instead of copying it; only for buffers nobody else uses.
+    function post(bytes, path, transfer) {
+        const message = { source: MESSAGE_SOURCE, bytes, path };
+        window.postMessage(message, window.location.origin, transfer ? [bytes] : []);
     }
 
     // Also in download_button.js, which rechecks because page scripts can post this message
@@ -37,10 +44,10 @@
         try {
             const url = input instanceof Request ? input.url : String(input);
             // Viewers may load large files in chunks (HTTP 206); only whole PDFs are useful
-            if (response.status === 200 && isPreviewUrl(url)) {
+            if (response.status === 200 && isDocPath(path) && isPreviewUrl(url)) {
                 // Not awaited, so the viewer gets its response without delay
                 response.clone().arrayBuffer()
-                    .then(bytes => { if (startsWithPdf(bytes)) post(bytes, path); })
+                    .then(bytes => { if (startsWithPdf(bytes)) post(bytes, path, true); })
                     .catch(console.error);
             }
         } catch (e) {
@@ -53,7 +60,8 @@
     XMLHttpRequest.prototype.open = function (method, url) {
         try {
             // Set on every open(), since a reused XHR may load a different URL next time
-            previewPaths.set(this, isPreviewUrl(String(url)) ? location.pathname : null);
+            const isCapturable = isDocPath(location.pathname) && isPreviewUrl(String(url));
+            previewPaths.set(this, isCapturable ? location.pathname : null);
             // One listener per XHR, otherwise a reused one would post the same PDF several times
             if (previewPaths.get(this) !== null && !hookedXhrs.has(this)) {
                 hookedXhrs.add(this);
@@ -62,8 +70,10 @@
                         const path = previewPaths.get(this);
                         if (path === null || this.status !== 200) return;
                         let body = this.response;
-                        if (body instanceof Blob) body = await body.arrayBuffer();
-                        if (body instanceof ArrayBuffer && startsWithPdf(body)) post(body, path);
+                        // An ArrayBuffer response still belongs to the viewer, a converted Blob does not
+                        const ownsBody = body instanceof Blob;
+                        if (ownsBody) body = await body.arrayBuffer();
+                        if (body instanceof ArrayBuffer && startsWithPdf(body)) post(body, path, ownsBody);
                     } catch (e) {
                         console.error(e);
                     }

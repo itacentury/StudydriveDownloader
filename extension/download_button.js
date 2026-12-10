@@ -104,6 +104,8 @@ function initialize() {
     const path = location.pathname;
     if (initPromise && initPath === path) return initPromise;
     initPath = path;
+    // Free a capture of the previous page; keep one the viewer already made for this page
+    if (capturedPath !== path) capturedPreview = null;
     const promise = loadDocument(path);
     initPromise = promise;
     const retry = () => {
