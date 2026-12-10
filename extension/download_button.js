@@ -1,7 +1,8 @@
 const MUT_SELECTOR = '[data-specific-auth-trigger="download"]';
 const EXT_BY_MIME = { "application/pdf": "pdf", "image/png": "png", "image/jpeg": "jpg" };
 const KNOWN_EXTS = new Set(["pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "odt", "odp", "ods",
-    "rtf", "txt", "csv", "zip", "png", "jpg", "jpeg"]);
+    "rtf", "txt", "csv", "zip", "png", "jpg", "jpeg", "pps", "ppsx", "odg", "tex", "md", "gif", "webp",
+    "tif", "tiff", "heic", "rar", "7z", "epub"]);
 
 let title;
 let documentId;
@@ -236,8 +237,11 @@ async function downloadDocument(button) {
             const ext = usedAlternative
                 ? altExt ?? titleFileExtension ?? "pdf"
                 : titleFileExtension ?? altExt ?? "pdf";
-            // A title suffix that is no known file type was part of the name, e.g. "Blatt 1.2b"
-            const titleExtIsReal = KNOWN_EXTS.has(titleFileExtension?.toLowerCase());
+            // A title suffix that neither matches the CDN name's extension nor is a known file type
+            // was part of the name, e.g. "Blatt 1.2b"
+            const titleExt = titleFileExtension?.toLowerCase();
+            const titleExtIsReal = titleExt !== undefined
+                && (titleExt === altExt?.toLowerCase() || KNOWN_EXTS.has(titleExt));
             const base = usedAlternative && altExt && !titleExtIsReal ? title : titleBase;
             saveBlob(await fileResponse.blob(), `${base}.${ext}`);
         } catch (e) {
