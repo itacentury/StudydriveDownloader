@@ -154,14 +154,15 @@ async function loadDocument(path) {
     const altExt = getExtension(altName);
     // The API answers for this id, while the heading may still show the previous document
     const displayName = getDisplayName(info);
-    if (displayName) {
-        const apiExt = getApiExtension(info);
-        const suffix = apiExt ? `.${apiExt}`.toLowerCase() : null;
+    const apiExt = getApiExtension(info);
+    if (displayName && apiExt) {
+        const suffix = `.${apiExt}`.toLowerCase();
         let titleBase = displayName;
-        if (suffix && displayName.toLowerCase().endsWith(suffix)) {
-            titleBase = displayName.slice(0, -suffix.length);
+        if (displayName.toLowerCase().endsWith(suffix)) {
+            // A display name that is only the suffix would give a hidden file
+            titleBase = displayName.slice(0, -suffix.length) || displayName;
         }
-        const encodedName = apiExt ? `${id}.${apiExt}` : encodeURIComponent(titleBase);
+        const encodedName = `${id}.${apiExt}`;
         return { path, id, info, titleBase, titleExt: apiExt, encodedName, altName, altExt };
     }
 
@@ -169,7 +170,8 @@ async function loadDocument(path) {
     const heading = location.pathname === path
         ? document.querySelector("h1")?.textContent.trim()
         : null;
-    const title = heading || altName || id;
+    // Without the API's extension, the display name's suffix is checked like any other title's
+    const title = displayName || heading || altName || id;
     const rawExt = getExtension(title);
     // A suffix that is neither a known file type nor the CDN name's extension is part of the name,
     // e.g. "Blatt 1.2b" or "Folien v2.final"
