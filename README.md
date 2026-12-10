@@ -22,14 +22,14 @@ Download the signed `.xpi` file from the [latest release](https://github.com/ita
 
 1. Clone or download this repository.
 2. Open `chrome://extensions` and enable **Developer mode**.
-3. Click **Load unpacked** and select the repository folder.
+3. Click **Load unpacked** and select the `extension` folder.
 
 ## Development
 
 Load the extension temporarily in Firefox:
 
 1. Pack the source files:
-   `zip -r studydrive.zip manifest.json download_button.js preview_capture.js spinner.css hide_ads.css icons`
+   `cd extension && zip -r ../studydrive.zip .`
 2. Open `about:debugging#/runtime/this-firefox` and choose **Load Temporary Add-on…**.
 3. Select the zip file. After every change, rebuild the zip and reload the extension.
 
