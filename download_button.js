@@ -224,18 +224,18 @@ async function downloadDocument() {
 }
 
 async function offerPreview() {
-    // The preview URL carries a token that may have expired since page load
-    const info = await getDocInfo(documentId) ?? docInfo;
-    const previewUrl = info?.data?.file_preview;
-    const preview = capturedPath === location.pathname ? capturedPreview : null;
-    if (!previewUrl && !preview) {
-        alert("This document cannot be downloaded: the original file is not available.");
-        return;
-    }
     const notAvailable = "The original file of this document is not available.";
+    const preview = capturedPath === location.pathname ? capturedPreview : null;
     if (preview) {
         if (!confirm(`${notAvailable}\n\nDownload the PDF loaded by the document viewer instead?`)) return;
         saveBlob(new Blob([preview], { type: "application/pdf" }), `${titleBase} (preview).pdf`);
+        return;
+    }
+    // The preview URL carries a token that may have expired since page load
+    const info = await getDocInfo(documentId) ?? docInfo;
+    const previewUrl = info?.data?.file_preview;
+    if (!previewUrl) {
+        alert("This document cannot be downloaded: the original file is not available.");
         return;
     }
     const pages = info?.data?.number_of_pages;
