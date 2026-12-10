@@ -2,6 +2,12 @@
 // Adapted from phawdk/studydrive-download (https://github.com/phawdk/studydrive-download). That
 // repository and its account no longer exist, so its license could not be verified.
 (() => {
+    // The MAIN world is not unloaded by an extension update, so without this flag every update would
+    // wrap the hooks once more and post each PDF once per layer. Symbol.for is shared by all copies.
+    // Known limits: a copy from before this flag gets wrapped once more, and a page that replaces
+    // window.fetch drops the flag. Both only cost memory: the receiver keeps the first post.
+    const HOOKED = Symbol.for("studydrive-enhancer-preview-hooked");
+    if (window.fetch[HOOKED]) return;
     const MESSAGE_SOURCE = "studydrive-enhancer-preview";
     // Kept here instead of on the XHR, where page scripts could see and change them
     const previewPaths = new WeakMap();
@@ -56,6 +62,7 @@
         }
         return response;
     };
+    window.fetch[HOOKED] = true;
 
     const originalOpen = XMLHttpRequest.prototype.open;
     XMLHttpRequest.prototype.open = function (method, url) {
