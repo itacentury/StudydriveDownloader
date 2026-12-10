@@ -18,7 +18,11 @@ Browser extension that makes Studydrive usable again: it brings back the downloa
 
 Download the signed `.xpi` file from the [latest release](https://github.com/itacentury/StudydriveDownloader/releases/latest) and open it in Firefox. Firefox asks for confirmation; afterwards the extension is installed permanently.
 
+Requires Firefox 140 or newer (Firefox for Android 142 or newer).
+
 ### Chrome
+
+Requires Chrome 111 or newer.
 
 1. Clone or download this repository.
 2. Open `chrome://extensions` and enable **Developer mode**.
