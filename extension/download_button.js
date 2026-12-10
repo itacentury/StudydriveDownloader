@@ -1,4 +1,10 @@
 const MUT_SELECTOR = '[data-specific-auth-trigger="download"]';
+// After an extension update Firefox unloads the old script, whose clones then stay dead, and injects
+// a new one into the open tab. The new instance replaces every clone not made by itself.
+// Known limit: clones made before this marker existed (1.3.1) still need a page reload.
+const INSTANCE = crypto.randomUUID();
+const STALE_CLONE = `[data-sde-clone]:not([data-sde-clone="${INSTANCE}"])`;
+const BUTTON_SELECTOR = `${MUT_SELECTOR}, ${STALE_CLONE}`;
 const EXT_BY_MIME = {
     "application/pdf": "pdf",
     "image/png": "png",
@@ -53,15 +59,17 @@ onMutation([{ addedNodes: [document.documentElement] }]);
 observe();
 
 // Keeps observing, so a button re-rendered by Studydrive is replaced again.
-// The clones lose the trigger attribute and therefore never match.
+// The clones lose the trigger attribute and carry this instance's id, so they never match.
 function onMutation(mutations) {
+    // An orphaned script must not take back the clones of its successor, endlessly
+    const selector = chrome.runtime?.id ? BUTTON_SELECTOR : MUT_SELECTOR;
     for (const { addedNodes } of mutations) {
         for (const n of addedNodes) {
             if (n.tagName) {
-                if (n.matches(MUT_SELECTOR)) {
+                if (n.matches(selector)) {
                     replaceButton(n);
-                } else if (n.firstElementChild && n.querySelector(MUT_SELECTOR)) {
-                    for (const el of n.querySelectorAll(MUT_SELECTOR)) replaceButton(el);
+                } else if (n.firstElementChild && n.querySelector(selector)) {
+                    for (const el of n.querySelectorAll(selector)) replaceButton(el);
                 }
             }
         }
@@ -99,11 +107,15 @@ function replaceButton(downloadButton) {
     if (!isDocPage() || belongsToOtherDoc(downloadButton)) return;
     const clone = downloadButton.cloneNode(true);
     clone.removeAttribute("data-specific-auth-trigger");
+    clone.dataset.sdeClone = INSTANCE;
     downloadButton.parentNode.replaceChild(clone, downloadButton);
 
-    const spinner = document.createElement("div");
-    spinner.className = "download-spinner";
-    clone.appendChild(spinner);
+    // A stale clone brings its spinner along
+    if (!clone.querySelector(".download-spinner")) {
+        const spinner = document.createElement("div");
+        spinner.className = "download-spinner";
+        clone.appendChild(spinner);
+    }
     clone.addEventListener("click", () => downloadDocument(clone));
     setLoading(clone, true);
     const start = () => initialize().catch(console.error).finally(() => setLoading(clone, false));
@@ -242,8 +254,8 @@ async function downloadDocument(button) {
     if (button.disabled) return;
     setLoading(button, true);
 
-    // After an extension update the script of an already open tab loses its connection, and
-    // the clone no longer matches, so a newly injected script would not replace it again
+    // In Chrome an orphaned script keeps running after an extension update, but its extension
+    // APIs throw; Firefox unloads it instead, and a new instance replaces its clones
     try {
         chrome.storage.local.get(["docId"], async items => {
             try {
