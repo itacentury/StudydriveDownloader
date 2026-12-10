@@ -198,7 +198,7 @@ async function downloadDocument(button) {
             await initialize();
             // A stored docId may belong to a deleted document, so prefer the current one
             const tokenDocId = hasTokenPreview(docInfo) ? documentId : items.docId;
-            const usesStoredId = tokenDocId === items.docId;
+            const usesStoredId = !hasTokenPreview(docInfo);
             if (tokenDocId === undefined) {
                 alert("Please try downloading a pdf document as your first download!");
                 return;
