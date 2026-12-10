@@ -93,7 +93,7 @@ function replaceButton(downloadButton) {
     }
 }
 
-// Loads the document state once per page path; never rejects
+// Loads the document state once per page path, again after a failure; never rejects
 function initialize() {
     if (initPromise && documentPath === location.pathname) return initPromise;
     documentPath = location.pathname;
@@ -117,6 +117,7 @@ async function loadDocument(path) {
         titleFileExtension = getExtension(title);
         titleBase = titleFileExtension !== null ? title.slice(0, -(titleFileExtension.length + 1)) : title;
         encodedName = titleFileExtension !== null ? documentId + "." + titleFileExtension : encodeURIComponent(title);
+        if (info === null) initPromise = null;
     } catch (e) {
         console.error(e);
     }
