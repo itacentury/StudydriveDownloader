@@ -69,7 +69,13 @@ function observe() {
     });
 }
 
+// The scripts run on every page, since client-side navigation into a document injects nothing
+function isDocPage() {
+    return /\/doc\//.test(location.pathname);
+}
+
 function replaceButton(downloadButton) {
+    if (!isDocPage()) return;
     const clone = downloadButton.cloneNode(true);
     clone.removeAttribute('data-specific-auth-trigger');
     downloadButton.parentNode.replaceChild(clone, downloadButton);

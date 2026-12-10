@@ -21,7 +21,7 @@
     "content_scripts": [
       {
         "matches": [
-          "*://www.studydrive.net/*/doc/*"
+          "*://www.studydrive.net/*"
         ],
         "js": [
           "preview_capture.js"
@@ -31,7 +31,7 @@
       },
       {
         "matches": [
-          "*://www.studydrive.net/*/doc/*"
+          "*://www.studydrive.net/*"
         ],
         "js": [
           "download_button.js"
