@@ -149,7 +149,9 @@ async function getDocInfo(docId) {
         const docJson = await docJsonResponse.json();
         return docJson;
     }
-    return null;
+    // The document was deleted or made private
+    if ([404, 410].includes(docJsonResponse.status)) return null;
+    throw new Error(`the document info could not be loaded (HTTP ${docJsonResponse.status})`);
 }
 
 function hasTokenPreview(docJson) {
@@ -170,9 +172,8 @@ function getDocNameAndSaveId(docJson) {
 }
 
 async function getToken(docId) {
+    // Temporary failures (e.g. 429 or 5xx) throw, so the caller keeps the stored docId
     const docJson = await getDocInfo(docId);
-    // May be temporary (e.g. 429 or 5xx), so the caller must not drop the stored docId
-    if (docJson === null) throw new Error("the document info could not be loaded");
     if (hasTokenPreview(docJson)) {
         const previewUrl = docJson.data.file_preview;
         const previewUrlObj = new URL(previewUrl);
@@ -190,14 +191,17 @@ async function downloadDocument() {
         try {
             // Studydrive may have navigated to another document since the last initialize()
             await initialize();
-            if (items.docId === undefined) {
+            // A stored docId may belong to a deleted document, so prefer the current one
+            const tokenDocId = hasTokenPreview(docInfo) ? documentId : items.docId;
+            const usesStoredId = tokenDocId === items.docId;
+            if (tokenDocId === undefined) {
                 alert("Please try downloading a pdf document as your first download!");
                 return;
             }
 
-            const token = await getToken(items.docId);
+            const token = await getToken(tokenDocId);
             if (!token) {
-                chrome.storage.local.remove("docId");
+                if (usesStoredId) chrome.storage.local.remove("docId");
                 alert("Download failed: no access token. Reload the page and try again.");
                 return;
             }
@@ -220,8 +224,8 @@ async function downloadDocument() {
             }
             if (!fileResponse.ok) {
                 const authFailed = [401, 403].includes(fileResponse.status);
-                // The token comes from the stored docId; drop it so a working one is stored next time
-                if (authFailed) chrome.storage.local.remove("docId");
+                // Drop a stored docId that no longer works, so a working one is stored next time
+                if (authFailed && usesStoredId) chrome.storage.local.remove("docId");
                 const hint = authFailed ? " Reload the page and try again." : "";
                 alert(`Download failed (HTTP ${fileResponse.status}).${hint}`);
                 return;
