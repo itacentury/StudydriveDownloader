@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 EXTENSION_DIR = ROOT / "extension"
-# A fixed timestamp makes two builds of the same tag byte-identical
+# A fixed timestamp makes builds of the same tag reproducible, byte-identical with the same zlib
 ZIP_DATE_TIME = (1980, 1, 1, 0, 0, 0)
 
 
