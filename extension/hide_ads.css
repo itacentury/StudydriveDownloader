@@ -2,7 +2,7 @@
     display: none !important;
 }
 
-/* Separate rule so browsers without :has() support still apply the one above */
+/* Also hide the wrapper around the ad slot, so no empty gap stays in the feed */
 div:has(> .feed-placement) {
     display: none !important;
 }
