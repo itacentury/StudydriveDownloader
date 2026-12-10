@@ -35,6 +35,16 @@ Load the extension temporarily in Firefox:
 
 Loading the zip instead of `manifest.json` is needed when Firefox runs as Flatpak or Snap: the sandbox only grants access to the selected file, not to the rest of the folder.
 
+## Releasing
+
+1. Bump `version` in `extension/manifest.json` and merge the changes into `main`.
+2. Tag the release on the up-to-date `main` branch:
+   `git tag v<version>` and `git push origin v<version>`
+3. Build the zip with `python3 build_release.py`.
+4. Upload the zip in the [Firefox Add-on Developer Hub](https://addons.mozilla.org/developers/) as a self-distributed ("On your own") version and download the signed `.xpi`.
+5. Publish the GitHub release for the tag with the signed `.xpi` attached, so that the [latest release](https://github.com/itacentury/StudydriveDownloader/releases/latest) link points to it:
+   `gh release create v<version> <signed-file>.xpi --generate-notes`
+
 ## Credits
 
 - The download feature is based on the extension by equirinya ([source](https://chrome-stats.com/d/ohkccfdaajijclbgagenjjejkffbmkmo)), extracted from its `.crx` file.
