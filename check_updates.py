@@ -4,6 +4,7 @@
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).parent
 RELEASE_URL = "https://github.com/itacentury/StudydriveDownloader/releases/download"
@@ -11,26 +12,28 @@ RELEASE_URL = "https://github.com/itacentury/StudydriveDownloader/releases/downl
 
 def main() -> None:
     # A syntax error would stop updates silently, so json.loads failing is the main check
-    updates = json.loads((ROOT / "updates.json").read_text(encoding="utf-8"))
-    manifest = json.loads((ROOT / "extension" / "manifest.json").read_text(encoding="utf-8"))
-    addon_id = manifest["browser_specific_settings"]["gecko"]["id"]
+    updates: dict[str, Any] = json.loads((ROOT / "updates.json").read_text(encoding="utf-8"))
+    manifest: dict[str, Any] = json.loads(
+        (ROOT / "extension" / "manifest.json").read_text(encoding="utf-8")
+    )
+    addon_id: str = manifest["browser_specific_settings"]["gecko"]["id"]
 
     errors: list[str] = []
-    addons = updates.get("addons", {})
+    addons: dict[str, Any] = updates.get("addons", {})
     if list(addons) != [addon_id]:
         errors.append(f"addons must contain exactly {addon_id}, found {list(addons)}")
 
     # The manifest version is not required here: updates.json gets it only after the release
     seen: set[str] = set()
     for entry in addons.get(addon_id, {}).get("updates", []):
-        version = entry.get("version")
+        version: object = entry.get("version")
         if not isinstance(version, str) or not version:
             errors.append(f"entry without a version: {entry}")
             continue
         if version in seen:
             errors.append(f"version {version} is listed twice")
         seen.add(version)
-        expected = f"{RELEASE_URL}/v{version}/studydrive-enhancer-{version}.xpi"
+        expected: str = f"{RELEASE_URL}/v{version}/studydrive-enhancer-{version}.xpi"
         if entry.get("update_link") != expected:
             errors.append(f"update_link of {version} must be {expected}")
     if not seen:

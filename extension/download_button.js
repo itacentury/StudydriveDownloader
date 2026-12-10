@@ -98,19 +98,19 @@ function belongsToOtherDoc(button) {
 function replaceButton(downloadButton) {
     if (!isDocPage() || belongsToOtherDoc(downloadButton)) return;
     const clone = downloadButton.cloneNode(true);
-    clone.removeAttribute('data-specific-auth-trigger');
+    clone.removeAttribute("data-specific-auth-trigger");
     downloadButton.parentNode.replaceChild(clone, downloadButton);
 
     const spinner = document.createElement("div");
     spinner.className = "download-spinner";
     clone.appendChild(spinner);
-    clone.addEventListener('click', () => downloadDocument(clone));
+    clone.addEventListener("click", () => downloadDocument(clone));
     setLoading(clone, true);
     const start = () => initialize().catch(console.error).finally(() => setLoading(clone, false));
-    if (document.readyState !== 'loading') {
+    if (document.readyState !== "loading") {
         start();
     } else {
-        document.addEventListener('DOMContentLoaded', start);
+        document.addEventListener("DOMContentLoaded", start);
     }
 }
 
@@ -157,7 +157,7 @@ async function loadDocument(path) {
         && (KNOWN_EXTS.has(rawExt.toLowerCase()) || rawExt.toLowerCase() === altExt?.toLowerCase());
     const titleExt = isRealExt ? rawExt : null;
     const titleBase = isRealExt ? title.slice(0, -(rawExt.length + 1)) : title;
-    const encodedName = isRealExt ? id + "." + titleExt : encodeURIComponent(title);
+    const encodedName = isRealExt ? `${id}.${titleExt}` : encodeURIComponent(title);
     return { path, id, info, titleBase, titleExt, encodedName, altName, altExt };
 }
 
@@ -225,7 +225,7 @@ async function getToken(docId) {
     if (hasTokenPreview(docJson)) {
         const previewUrl = docJson.data.file_preview;
         const previewUrlObj = new URL(previewUrl);
-        const token = previewUrlObj.searchParams.get('token');
+        const token = previewUrlObj.searchParams.get("token");
         return token;
     }
     return null;
@@ -300,7 +300,7 @@ async function downloadDocument(button) {
                 saveBlob(blob, `${doc.titleBase}.${nameExt ?? extFromBlob(blob) ?? "pdf"}`);
             } catch (e) {
                 console.error(e);
-                alert("Download failed: " + e.message);
+                alert(`Download failed: ${e.message}`);
             } finally {
                 setLoading(button, false);
             }
@@ -348,10 +348,10 @@ function extFromBlob(blob) {
 }
 
 function saveBlob(fileBlob, fileName) {
-    let fileURL = URL.createObjectURL(fileBlob);
+    const fileURL = URL.createObjectURL(fileBlob);
 
     // create <a> tag dynamically
-    let fileLink = document.createElement('a');
+    const fileLink = document.createElement("a");
     fileLink.href = fileURL;
 
     // it forces the name of the downloaded file
