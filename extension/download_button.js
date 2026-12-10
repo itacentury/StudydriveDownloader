@@ -3,6 +3,8 @@ const EXT_BY_MIME = { "application/pdf": "pdf", "image/png": "png", "image/jpeg"
 const KNOWN_EXTS = new Set(["pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "odt", "odp", "ods",
     "rtf", "txt", "csv", "zip", "png", "jpg", "jpeg", "pps", "ppsx", "odg", "tex", "md", "gif", "webp",
     "tif", "tiff", "heic", "rar", "7z", "epub"]);
+// Opening a document with a token preview stores its id as the fallback for documents without one
+const OPEN_PDF_HINT = "Open any PDF document once, then try again.";
 
 // Pending or finished loadDocument() for initPath; Studydrive may navigate without reloading
 let initPromise = null;
@@ -194,7 +196,7 @@ async function downloadDocument(button) {
             const tokenDocId = hasTokenPreview(doc.info) ? doc.id : items.docId;
             const usesStoredId = !hasTokenPreview(doc.info);
             if (tokenDocId === undefined) {
-                alert("Please try downloading a pdf document as your first download!");
+                alert(`Download failed: no access token stored yet. ${OPEN_PDF_HINT}`);
                 return;
             }
 
@@ -202,14 +204,14 @@ async function downloadDocument(button) {
                 // The server refuses this stored docId, so let a working document replace it
                 if (usesStoredId && [401, 403].includes(e.status)) {
                     dropStoredId(tokenDocId);
-                    e.message += ". Open any PDF document once, then try again.";
+                    e.message += `. ${OPEN_PDF_HINT}`;
                 }
                 throw e;
             });
             if (!token) {
                 if (usesStoredId) dropStoredId(tokenDocId);
                 const hint = usesStoredId
-                    ? "Open any PDF document once, then try again."
+                    ? OPEN_PDF_HINT
                     : "Reload the page and try again.";
                 alert(`Download failed: no access token. ${hint}`);
                 return;
