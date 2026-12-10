@@ -25,7 +25,7 @@ def missing_asset(url: str) -> str | None:
     except urllib.error.HTTPError as error:
         return f"HTTP {error.code}"
     except urllib.error.URLError as error:
-        return str(error.reason)
+        return str(error.reason) or "URLError"
     # Errors while reading the response are not wrapped in URLError, e.g. a timeout,
     # ConnectionResetError or RemoteDisconnected
     except OSError as error:
