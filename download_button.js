@@ -190,7 +190,7 @@ async function downloadDocument() {
             //        console.log("fileResponse");
             //        console.log(fileResponse);
             if (fileResponse.status === 404 && alternativeName) {
-                urlString = `https://cdn.studydrive.net/d/prod/documents/${documentId}/original/${alternativeName}?token=${token}`;
+                urlString = `https://cdn.studydrive.net/d/prod/documents/${documentId}/original/${encodeURIComponent(alternativeName)}?token=${token}`;
                 fileResponse = await fetch(urlString);
             }
             if (fileResponse.status === 404) {
