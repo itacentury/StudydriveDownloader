@@ -20,14 +20,14 @@ let documentPath = null;
 window.addEventListener("message", event => {
     if (event.source !== window || event.data?.source !== "studydrive-enhancer-preview") return;
     if (event.data.path !== location.pathname) return;
-    // Any page script can post this message, so only accept PDFs and keep the largest one
+    // Any page script can post this message, and the preview URL does not contain the document id.
+    // So only accept PDFs and keep the first one: the viewer loads it early, later posts may be
+    // spoofed or belong to other previews on the page.
     const bytes = event.data.bytes;
     if (!startsWithPdf(bytes)) return;
-    if (capturedPath !== location.pathname) {
-        capturedPreview = null;
-        capturedPath = location.pathname;
-    }
-    if (!capturedPreview || bytes.byteLength > capturedPreview.byteLength) capturedPreview = bytes;
+    if (capturedPath === location.pathname && capturedPreview) return;
+    capturedPreview = bytes;
+    capturedPath = location.pathname;
 });
 
 // Also in preview_capture.js; the files run in different worlds and cannot share code
