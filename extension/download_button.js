@@ -1,5 +1,16 @@
 const MUT_SELECTOR = '[data-specific-auth-trigger="download"]';
-const EXT_BY_MIME = { "application/pdf": "pdf", "image/png": "png", "image/jpeg": "jpg" };
+const EXT_BY_MIME = {
+    "application/pdf": "pdf",
+    "image/png": "png",
+    "image/jpeg": "jpg",
+    "application/msword": "doc",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+    "application/vnd.ms-powerpoint": "ppt",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation": "pptx",
+    "application/vnd.ms-excel": "xls",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
+    "application/zip": "zip",
+};
 const KNOWN_EXTS = new Set(["pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "odt", "odp", "ods",
     "rtf", "txt", "csv", "zip", "png", "jpg", "jpeg", "pps", "ppsx", "odg", "tex", "md", "gif", "webp",
     "tif", "tiff", "heic", "rar", "7z", "epub"]);
@@ -114,12 +125,15 @@ async function loadDocument(path) {
     const title = heading || altName || id;
     const titleExt = getExtension(title);
     const titleBase = titleExt !== null ? title.slice(0, -(titleExt.length + 1)) : title;
-    const encodedName = titleExt !== null ? id + "." + titleExt : encodeURIComponent(title);
+    // An unknown suffix like "final" in "Folien v2.final" would only cost a request that fails
+    const hasKnownExt = titleExt !== null && KNOWN_EXTS.has(titleExt.toLowerCase());
+    const encodedName = hasKnownExt ? id + "." + titleExt : encodeURIComponent(title);
     return { path, id, info, title, titleBase, titleExt, encodedName, altName };
 }
 
 // Names like "Kapitel 3. Zusammenfassung" or "Übung 3.1" contain dots that do not start an extension
-// Known false positives: "Folien v2.final" gives "final", "Vorlesung 1-3.Teil" gives "Teil"
+// Known false positives: "Folien v2.final" gives "final", "Vorlesung 1-3.Teil" gives "Teil";
+// callers check the suffix against KNOWN_EXTS before trusting it
 function getExtension(name) {
     const dot = name?.lastIndexOf(".") ?? -1;
     const suffix = dot > 0 ? name.slice(dot + 1) : "";
@@ -236,18 +250,19 @@ async function downloadDocument(button) {
                 alert(`Download failed (HTTP ${fileResponse.status}).`);
                 return;
             }
-            // The name that was found on the CDN knows the real file type best
+            const blob = await fileResponse.blob();
             const altExt = getExtension(doc.altName);
-            const ext = usedAlternative
-                ? altExt ?? doc.titleExt ?? "pdf"
-                : doc.titleExt ?? altExt ?? "pdf";
             // A title suffix that neither matches the CDN name's extension nor is a known file type
             // was part of the name, e.g. "Blatt 1.2b"
             const titleExt = doc.titleExt?.toLowerCase();
             const titleExtIsReal = titleExt !== undefined
                 && (titleExt === altExt?.toLowerCase() || KNOWN_EXTS.has(titleExt));
-            const base = usedAlternative && altExt && !titleExtIsReal ? doc.title : doc.titleBase;
-            saveBlob(await fileResponse.blob(), `${base}.${ext}`);
+            const realTitleExt = titleExtIsReal ? doc.titleExt : null;
+            // The name that was found on the CDN knows the real file type best
+            const nameExt = usedAlternative ? altExt ?? realTitleExt : realTitleExt ?? altExt;
+            const ext = nameExt ?? extFromBlob(blob) ?? "pdf";
+            const base = titleExtIsReal ? doc.titleBase : doc.title;
+            saveBlob(blob, `${base}.${ext}`);
         } catch (e) {
             console.error(e);
             alert("Download failed: " + e.message);
@@ -285,9 +300,12 @@ async function offerPreview(doc) {
         return;
     }
     const previewBlob = await previewResponse.blob();
-    const mime = previewBlob.type.split(";")[0].trim();
-    const ext = EXT_BY_MIME[mime] ?? "pdf";
+    const ext = extFromBlob(previewBlob) ?? "pdf";
     saveBlob(previewBlob, `${doc.titleBase} (preview).${ext}`);
+}
+
+function extFromBlob(blob) {
+    return EXT_BY_MIME[blob.type.split(";")[0].trim()];
 }
 
 function saveBlob(fileBlob, fileName) {
