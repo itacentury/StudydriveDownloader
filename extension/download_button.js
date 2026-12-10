@@ -137,17 +137,21 @@ async function loadDocument(path) {
     // After a navigation the heading belongs to another document
     const heading = location.pathname === path ? document.querySelector("h1")?.textContent.trim() : null;
     const title = heading || altName || id;
-    const titleExt = getExtension(title);
-    const titleBase = titleExt !== null ? title.slice(0, -(titleExt.length + 1)) : title;
-    // An unknown suffix like "final" in "Folien v2.final" would only cost a request that fails
-    const hasKnownExt = titleExt !== null && KNOWN_EXTS.has(titleExt.toLowerCase());
-    const encodedName = hasKnownExt ? id + "." + titleExt : encodeURIComponent(title);
-    return { path, id, info, title, titleBase, titleExt, encodedName, altName };
+    const rawExt = getExtension(title);
+    const altExt = getExtension(altName);
+    // A suffix that is neither a known file type nor the CDN name's extension is part of the name,
+    // e.g. "Blatt 1.2b" or "Folien v2.final"
+    const isRealExt = rawExt !== null
+        && (KNOWN_EXTS.has(rawExt.toLowerCase()) || rawExt.toLowerCase() === altExt?.toLowerCase());
+    const titleExt = isRealExt ? rawExt : null;
+    const titleBase = isRealExt ? title.slice(0, -(rawExt.length + 1)) : title;
+    const encodedName = isRealExt ? id + "." + titleExt : encodeURIComponent(title);
+    return { path, id, info, titleBase, titleExt, encodedName, altName, altExt };
 }
 
 // Names like "Kapitel 3. Zusammenfassung" or "Übung 3.1" contain dots that do not start an extension
 // Known false positives: "Folien v2.final" gives "final", "Vorlesung 1-3.Teil" gives "Teil";
-// callers check the suffix against KNOWN_EXTS before trusting it
+// loadDocument checks the suffix before trusting it
 function getExtension(name) {
     const dot = name?.lastIndexOf(".") ?? -1;
     const suffix = dot > 0 ? name.slice(dot + 1) : "";
@@ -265,18 +269,9 @@ async function downloadDocument(button) {
                 return;
             }
             const blob = await fileResponse.blob();
-            const altExt = getExtension(doc.altName);
-            // A title suffix that neither matches the CDN name's extension nor is a known file type
-            // was part of the name, e.g. "Blatt 1.2b"
-            const titleExt = doc.titleExt?.toLowerCase();
-            const titleExtIsReal = titleExt !== undefined
-                && (titleExt === altExt?.toLowerCase() || KNOWN_EXTS.has(titleExt));
-            const realTitleExt = titleExtIsReal ? doc.titleExt : null;
             // The name that was found on the CDN knows the real file type best
-            const nameExt = usedAlternative ? altExt ?? realTitleExt : realTitleExt ?? altExt;
-            const ext = nameExt ?? extFromBlob(blob) ?? "pdf";
-            const base = titleExtIsReal ? doc.titleBase : doc.title;
-            saveBlob(blob, `${base}.${ext}`);
+            const nameExt = usedAlternative ? doc.altExt ?? doc.titleExt : doc.titleExt ?? doc.altExt;
+            saveBlob(blob, `${doc.titleBase}.${nameExt ?? extFromBlob(blob) ?? "pdf"}`);
         } catch (e) {
             console.error(e);
             alert("Download failed: " + e.message);
