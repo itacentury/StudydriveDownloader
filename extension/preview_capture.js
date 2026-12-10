@@ -2,6 +2,9 @@
 // Adapted from phawdk/studydrive-download: https://github.com/phawdk/studydrive-download
 (() => {
     const MESSAGE_SOURCE = "studydrive-enhancer-preview";
+    // Kept here instead of on the XHR, where page scripts could see and change them
+    const previewPaths = new WeakMap();
+    const hookedXhrs = new WeakSet();
 
     function isPreviewUrl(url) {
         let parsed;
@@ -49,13 +52,13 @@
     XMLHttpRequest.prototype.open = function (method, url) {
         try {
             // Set on every open(), since a reused XHR may load a different URL next time
-            this.__sdePreviewPath = isPreviewUrl(String(url)) ? location.pathname : null;
+            previewPaths.set(this, isPreviewUrl(String(url)) ? location.pathname : null);
             // One listener per XHR, otherwise a reused one would post the same PDF several times
-            if (this.__sdePreviewPath !== null && !this.__sdeHooked) {
-                this.__sdeHooked = true;
+            if (previewPaths.get(this) !== null && !hookedXhrs.has(this)) {
+                hookedXhrs.add(this);
                 this.addEventListener("load", async () => {
                     try {
-                        const path = this.__sdePreviewPath;
+                        const path = previewPaths.get(this);
                         if (path === null || this.status !== 200) return;
                         let body = this.response;
                         if (body instanceof Blob) body = await body.arrayBuffer();
