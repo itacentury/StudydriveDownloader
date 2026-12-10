@@ -1,5 +1,6 @@
 // Runs in the page (MAIN world) to see the requests of Studydrive's own viewer.
-// Adapted from phawdk/studydrive-download: https://github.com/phawdk/studydrive-download
+// Adapted from phawdk/studydrive-download (https://github.com/phawdk/studydrive-download). That
+// repository and its account no longer exist, so its license could not be verified.
 (() => {
     const MESSAGE_SOURCE = "studydrive-enhancer-preview";
     // Kept here instead of on the XHR, where page scripts could see and change them

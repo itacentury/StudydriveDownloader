@@ -61,5 +61,5 @@ Check the Python tooling with `uv run ruff format --check && uv run ruff check &
 ## Credits
 
 - The download feature is based on the extension by equirinya ([source](https://chrome-stats.com/d/ohkccfdaajijclbgagenjjejkffbmkmo)), extracted from its `.crx` file.
-- Capturing the viewer's preview PDF is adapted from phawdk's StudydriveDownload ([source](https://github.com/phawdk/studydrive-download)).
+- Capturing the viewer's preview PDF is adapted from phawdk's StudydriveDownload (formerly at `github.com/phawdk/studydrive-download`; the repository and account no longer exist).
 - The `.xpi` was signed by Mozilla for this fork.
