@@ -80,8 +80,17 @@ function isDocPage() {
     return /\/doc\//.test(location.pathname);
 }
 
+// A button inside a card that links to another document, e.g. a related document, is not ours
+function belongsToOtherDoc(button) {
+    const href = button.closest("a[href]")?.href;
+    if (!href) return false;
+    const { pathname } = new URL(href, location.href);
+    const trim = path => path.replace(/\/+$/, "");
+    return /\/doc\//.test(pathname) && trim(pathname) !== trim(location.pathname);
+}
+
 function replaceButton(downloadButton) {
-    if (!isDocPage()) return;
+    if (!isDocPage() || belongsToOtherDoc(downloadButton)) return;
     const clone = downloadButton.cloneNode(true);
     clone.removeAttribute('data-specific-auth-trigger');
     downloadButton.parentNode.replaceChild(clone, downloadButton);
