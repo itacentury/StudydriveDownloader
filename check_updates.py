@@ -29,7 +29,7 @@ def missing_asset(url: str) -> str | None:
     # Errors while reading the response are not wrapped in URLError, e.g. a timeout,
     # ConnectionResetError or RemoteDisconnected
     except OSError as error:
-        return str(error)
+        return str(error) or type(error).__name__
     # Nor are protocol errors from a broken server or proxy; str(BadStatusLine("")) is only "''"
     except http.client.HTTPException as error:
         return f"{type(error).__name__}: {error}"
@@ -73,7 +73,7 @@ def main() -> None:
         # A missing asset makes the update check of every installed copy fail without notice
         if args.online:
             reason: str | None = missing_asset(expected)
-            if reason:
+            if reason is not None:
                 errors.append(f"update_link of {version} cannot be downloaded: {reason}")
 
     if errors:
