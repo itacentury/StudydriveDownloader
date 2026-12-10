@@ -214,7 +214,10 @@ async function downloadDocument(button) {
             });
             if (!token) {
                 if (usesStoredId) dropStoredId(tokenDocId);
-                alert("Download failed: no access token. Reload the page and try again.");
+                const hint = usesStoredId
+                    ? "Open any PDF document once, then try again."
+                    : "Reload the page and try again.";
+                alert(`Download failed: no access token. ${hint}`);
                 return;
             }
 
