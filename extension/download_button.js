@@ -1,9 +1,8 @@
 const MUT_SELECTOR = '[data-specific-auth-trigger="download"]';
 // After an extension update Firefox unloads the old script, whose clones then stay dead, and injects
-// a new one into the open tab. The new instance replaces every clone not made by itself.
+// a new one into the open tab. The new instance replaces those clones once, at startup.
 // Known limit: clones made before this marker existed (1.3.1) still need a page reload.
-const INSTANCE = crypto.randomUUID();
-const STALE_CLONE = `[data-sde-clone]:not([data-sde-clone="${INSTANCE}"])`;
+const STALE_CLONE = "[data-sde-clone]";
 const BUTTON_SELECTOR = `${MUT_SELECTOR}, ${STALE_CLONE}`;
 const EXT_BY_MIME = {
     "application/pdf": "pdf",
@@ -54,22 +53,22 @@ function startsWithPdf(bytes) {
 }
 
 const mo = new MutationObserver(onMutation);
-// in case the content script was injected after the page is partially loaded
-onMutation([{ addedNodes: [document.documentElement] }]);
+// In case the content script was injected after the page is partially loaded. Stale clones are
+// taken over only here: a predecessor that is still alive (e.g. a second copy loaded unpacked)
+// would otherwise take them back on every mutation, and the two would swap buttons endlessly.
+for (const el of document.querySelectorAll(BUTTON_SELECTOR)) replaceButton(el);
 observe();
 
 // Keeps observing, so a button re-rendered by Studydrive is replaced again.
-// The clones lose the trigger attribute and carry this instance's id, so they never match.
+// The clones lose the trigger attribute, so they never match.
 function onMutation(mutations) {
-    // An orphaned script must not take back the clones of its successor, endlessly
-    const selector = chrome.runtime?.id ? BUTTON_SELECTOR : MUT_SELECTOR;
     for (const { addedNodes } of mutations) {
         for (const n of addedNodes) {
             if (n.tagName) {
-                if (n.matches(selector)) {
+                if (n.matches(MUT_SELECTOR)) {
                     replaceButton(n);
-                } else if (n.firstElementChild && n.querySelector(selector)) {
-                    for (const el of n.querySelectorAll(selector)) replaceButton(el);
+                } else if (n.firstElementChild && n.querySelector(MUT_SELECTOR)) {
+                    for (const el of n.querySelectorAll(MUT_SELECTOR)) replaceButton(el);
                 }
             }
         }
@@ -107,7 +106,7 @@ function replaceButton(downloadButton) {
     if (!isDocPage() || belongsToOtherDoc(downloadButton)) return;
     const clone = downloadButton.cloneNode(true);
     clone.removeAttribute("data-specific-auth-trigger");
-    clone.dataset.sdeClone = INSTANCE;
+    clone.dataset.sdeClone = "";
     downloadButton.parentNode.replaceChild(clone, downloadButton);
 
     // A stale clone brings its spinner along
