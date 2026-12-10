@@ -233,7 +233,9 @@ async function downloadDocument(button) {
             const ext = usedAlternative
                 ? altExt ?? titleFileExtension ?? "pdf"
                 : titleFileExtension ?? altExt ?? "pdf";
-            saveBlob(await fileResponse.blob(), `${titleBase}.${ext}`);
+            // The CDN found another extension, so the title's suffix was part of the name
+            const base = usedAlternative && altExt && altExt !== titleFileExtension ? title : titleBase;
+            saveBlob(await fileResponse.blob(), `${base}.${ext}`);
         } catch (e) {
             console.error(e);
             alert("Download failed: " + e.message);
