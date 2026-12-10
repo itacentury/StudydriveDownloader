@@ -103,7 +103,7 @@ function belongsToOtherDoc(button) {
 }
 
 function replaceButton(downloadButton) {
-    if (!isDocPage() || belongsToOtherDoc(downloadButton)) return;
+    if (!downloadButton.isConnected || !isDocPage() || belongsToOtherDoc(downloadButton)) return;
     const clone = downloadButton.cloneNode(true);
     clone.removeAttribute("data-specific-auth-trigger");
     clone.dataset.sdeClone = "";
