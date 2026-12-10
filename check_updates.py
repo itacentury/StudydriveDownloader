@@ -28,6 +28,9 @@ def missing_asset(url: str) -> str | None:
     # A timeout while reading the response is not wrapped in URLError
     except TimeoutError:
         return "timed out"
+    # Neither are other connection errors, e.g. ConnectionResetError or RemoteDisconnected
+    except OSError as error:
+        return str(error)
 
 
 def main() -> None:
