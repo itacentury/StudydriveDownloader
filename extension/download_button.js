@@ -115,7 +115,8 @@ async function loadDocument(path) {
         // A newer initialize() for another page took over meanwhile
         if (path !== documentPath) return;
         docInfo = info;
-        alternativeName = getDocNameAndSaveId(docInfo);
+        rememberTokenDoc(docInfo);
+        alternativeName = getFilename(docInfo);
         title = document.querySelector("h1")?.textContent.trim() || alternativeName || documentId;
         titleFileExtension = getExtension(title);
         titleBase = titleFileExtension !== null ? title.slice(0, -(titleFileExtension.length + 1)) : title;
@@ -162,9 +163,12 @@ function hasTokenPreview(docJson) {
     return typeof previewUrl === "string" && previewUrl.startsWith("https://cdn.studydrive.net") && previewUrl.includes("token");
 }
 
-function getDocNameAndSaveId(docJson) {
-    // The current document's token works, so it is the best fallback for documents without one
+// The current document's token works, so it is the best fallback for documents without one
+function rememberTokenDoc(docJson) {
     if (hasTokenPreview(docJson)) chrome.storage.local.set({ docId: documentId });
+}
+
+function getFilename(docJson) {
     const filename = docJson?.data?.filename;
     return typeof filename === "string" && filename ? filename : null;
 }
