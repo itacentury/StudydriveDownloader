@@ -16,7 +16,8 @@ TIMEOUT_SECONDS = 30
 
 def missing_asset(url: str) -> str | None:
     """Return why the release asset at url cannot be downloaded, or None if it can."""
-    request: urllib.request.Request = urllib.request.Request(url, method="HEAD")
+    # GitHub redirects to a signed URL that refuses HEAD (401), so download a single byte instead
+    request: urllib.request.Request = urllib.request.Request(url, headers={"Range": "bytes=0-0"})
     try:
         with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS):
             return None
@@ -24,6 +25,9 @@ def missing_asset(url: str) -> str | None:
         return f"HTTP {error.code}"
     except urllib.error.URLError as error:
         return str(error.reason)
+    # A timeout while reading the response is not wrapped in URLError
+    except TimeoutError:
+        return "timed out"
 
 
 def main() -> None:
