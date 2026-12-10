@@ -13,12 +13,12 @@ div:has(> .bg-gradient-light-blue-400 .logo-studydrive-premium) {
 }
 
 /* Sidebar "Go Premium" button */
-#premium-button {
+[data-testid="sidebar-premium-btn"] {
     display: none !important;
 }
 
 /* Separate rule: also hide the section wrapper with its "Premium" heading */
-div:has(> #premium-button) {
+div:has(> [data-testid="sidebar-premium-btn"]) {
     display: none !important;
 }
 
