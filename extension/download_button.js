@@ -159,8 +159,10 @@ function hasTokenPreview(docJson) {
 
 function getDocNameAndSaveId(docJson) {
     if (hasTokenPreview(docJson)) {
-        chrome.storage.local.set({
-            docId: documentId
+        const id = documentId;
+        // Keep a stored docId; downloadDocument removes it once it stops working
+        chrome.storage.local.get(["docId"], items => {
+            if (items.docId === undefined) chrome.storage.local.set({ docId: id });
         });
     }
     const filename = docJson?.data?.filename;
