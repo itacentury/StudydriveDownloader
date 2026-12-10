@@ -217,15 +217,15 @@ async function downloadDocument(button) {
                 return;
             }
 
-            let urlString = `https://cdn.studydrive.net/d/prod/documents/${doc.id}/original/${doc.encodedName}?token=${token}`;
-            let fileResponse = await fetch(urlString);
+            const cdnUrl = name =>
+                `https://cdn.studydrive.net/d/prod/documents/${doc.id}/original/${name}?token=${encodeURIComponent(token)}`;
+            let fileResponse = await fetch(cdnUrl(doc.encodedName));
             // The token was just issued, so a refusal concerns this file, not the stored docId.
             // S3-like CDNs answer 403 for missing objects too.
             const isMissing = response => [403, 404].includes(response.status);
             let usedAlternative = false;
             if (isMissing(fileResponse) && doc.altName) {
-                urlString = `https://cdn.studydrive.net/d/prod/documents/${doc.id}/original/${encodeURIComponent(doc.altName)}?token=${token}`;
-                fileResponse = await fetch(urlString);
+                fileResponse = await fetch(cdnUrl(encodeURIComponent(doc.altName)));
                 usedAlternative = true;
             }
             if (isMissing(fileResponse)) {
