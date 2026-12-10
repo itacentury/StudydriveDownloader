@@ -31,6 +31,9 @@ window.addEventListener("message", event => {
     // Any page script can post this message, and the preview URL does not contain the document id.
     // So only accept PDFs and keep the first one: the viewer loads it early, later posts may be
     // spoofed or belong to other previews on the page.
+    // Known limit: a third-party script in the top frame (ads, analytics) that posts a PDF before
+    // the viewer's capture arrives still wins. A nonce from preview_capture.js would prevent that,
+    // but browsers don't guarantee that the MAIN and isolated scripts are injected in a fixed order.
     const bytes = event.data.bytes;
     if (!startsWithPdf(bytes)) return;
     if (capturedPath === location.pathname && capturedPreview) return;
