@@ -14,6 +14,8 @@ let initialized = false;
 let capturedPreview = null;
 // Studydrive may switch documents without reloading, so a capture is only valid for its page
 let capturedPath = null;
+// The page documentId and titleBase belong to, since initialize() runs only once
+let documentPath = null;
 
 window.addEventListener("message", event => {
     if (event.source !== window || event.data?.source !== "studydrive-enhancer-preview") return;
@@ -94,7 +96,8 @@ async function initialize() {
     if (initialized) return;
     initialized = true;
     try {
-        documentId = location.pathname.split("/").filter(Boolean).pop();
+        documentPath = location.pathname;
+        documentId = documentPath.split("/").filter(Boolean).pop();
         // A failed request must not prevent the title fallback below
         docInfo = await getDocInfo(documentId).catch(e => {
             console.error(e);
@@ -225,7 +228,7 @@ async function downloadDocument() {
 
 async function offerPreview() {
     const notAvailable = "The original file of this document is not available.";
-    const preview = capturedPath === location.pathname ? capturedPreview : null;
+    const preview = capturedPath === documentPath ? capturedPreview : null;
     if (preview) {
         if (!confirm(`${notAvailable}\n\nDownload the PDF loaded by the document viewer instead?`)) return;
         saveBlob(new Blob([preview], { type: "application/pdf" }), `${titleBase} (preview).pdf`);
