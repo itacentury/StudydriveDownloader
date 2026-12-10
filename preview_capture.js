@@ -6,7 +6,7 @@
 
     function post(bytes) {
         console.debug("captured preview", bytes.byteLength);
-        window.postMessage({ source: MESSAGE_SOURCE, bytes }, window.location.origin);
+        window.postMessage({ source: MESSAGE_SOURCE, bytes, path: location.pathname }, window.location.origin);
     }
 
     // Viewers may load large files in chunks (HTTP 206); only whole PDFs are useful

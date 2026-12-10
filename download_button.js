@@ -12,12 +12,19 @@ let docInfo;
 let initialized = false;
 // PDF bytes loaded by Studydrive's viewer, sent by preview_capture.js
 let capturedPreview = null;
+// Studydrive may switch documents without reloading, so a capture is only valid for its page
+let capturedPath = null;
 
 window.addEventListener("message", event => {
     if (event.source !== window || event.data?.source !== "studydrive-enhancer-preview") return;
+    if (event.data.path !== location.pathname) return;
     // Any page script can post this message, so only accept PDFs and keep the largest one
     const bytes = event.data.bytes;
     if (!startsWithPdf(bytes)) return;
+    if (capturedPath !== location.pathname) {
+        capturedPreview = null;
+        capturedPath = location.pathname;
+    }
     if (!capturedPreview || bytes.byteLength > capturedPreview.byteLength) capturedPreview = bytes;
 });
 
@@ -220,14 +227,15 @@ async function offerPreview() {
     // The preview URL carries a token that may have expired since page load
     const info = await getDocInfo(documentId) ?? docInfo;
     const previewUrl = info?.data?.file_preview;
-    if (!previewUrl && !capturedPreview) {
+    const preview = capturedPath === location.pathname ? capturedPreview : null;
+    if (!previewUrl && !preview) {
         alert("This document cannot be downloaded: the original file is not available.");
         return;
     }
     const notAvailable = "The original file of this document is not available.";
-    if (capturedPreview) {
+    if (preview) {
         if (!confirm(`${notAvailable}\n\nDownload the PDF loaded by the document viewer instead?`)) return;
-        saveBlob(new Blob([capturedPreview], { type: "application/pdf" }), `${titleBase} (preview).pdf`);
+        saveBlob(new Blob([preview], { type: "application/pdf" }), `${titleBase} (preview).pdf`);
         return;
     }
     const pages = info?.data?.number_of_pages;
