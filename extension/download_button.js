@@ -181,6 +181,13 @@ async function getToken(docId) {
     return null;
 }
 
+// Another tab may have stored a working id meanwhile, so only remove the one that failed
+function dropStoredId(id) {
+    chrome.storage.local.get(["docId"], items => {
+        if (items.docId === id) chrome.storage.local.remove("docId");
+    });
+}
+
 async function downloadDocument(button) {
     if (button.disabled) return;
     setLoading(button, true);
@@ -199,11 +206,11 @@ async function downloadDocument(button) {
 
             const token = await getToken(tokenDocId).catch(e => {
                 // The server refuses this stored docId, so let a working document replace it
-                if (usesStoredId && [401, 403].includes(e.status)) chrome.storage.local.remove("docId");
+                if (usesStoredId && [401, 403].includes(e.status)) dropStoredId(tokenDocId);
                 throw e;
             });
             if (!token) {
-                if (usesStoredId) chrome.storage.local.remove("docId");
+                if (usesStoredId) dropStoredId(tokenDocId);
                 alert("Download failed: no access token. Reload the page and try again.");
                 return;
             }
@@ -227,7 +234,7 @@ async function downloadDocument(button) {
             if (!fileResponse.ok) {
                 const authFailed = [401, 403].includes(fileResponse.status);
                 // Drop a stored docId that no longer works, so a working one is stored next time
-                if (authFailed && usesStoredId) chrome.storage.local.remove("docId");
+                if (authFailed && usesStoredId) dropStoredId(tokenDocId);
                 const hint = authFailed ? " Reload the page and try again." : "";
                 alert(`Download failed (HTTP ${fileResponse.status}).${hint}`);
                 return;
