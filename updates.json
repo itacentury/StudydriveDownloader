@@ -1,12 +1,7 @@
 {
     "addons": {
         "studydrivedownloader@julicentury.com": {
-            "updates": [
-                {
-                    "version": "1.4.0",
-                    "update_link": "https://github.com/itacentury/StudydriveDownloader/releases/download/v1.4.0/studydrive-enhancer-1.4.0.xpi"
-                }
-            ]
+            "updates": []
         }
     }
 }

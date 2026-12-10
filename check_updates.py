@@ -1,16 +1,40 @@
 #!/usr/bin/env python3
 """Check updates.json, which installed copies read from main as soon as it is merged."""
 
+import argparse
 import json
 import sys
+import urllib.error
+import urllib.request
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).parent
 RELEASE_URL = "https://github.com/itacentury/StudydriveDownloader/releases/download"
+TIMEOUT_SECONDS = 30
+
+
+def missing_asset(url: str) -> str | None:
+    """Return why the release asset at url cannot be downloaded, or None if it can."""
+    request: urllib.request.Request = urllib.request.Request(url, method="HEAD")
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS):
+            return None
+    except urllib.error.HTTPError as error:
+        return f"HTTP {error.code}"
+    except urllib.error.URLError as error:
+        return str(error.reason)
 
 
 def main() -> None:
+    parser: argparse.ArgumentParser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--online",
+        action="store_true",
+        help="also check that every update_link can be downloaded, as installed copies will",
+    )
+    args: argparse.Namespace = parser.parse_args()
+
     # A syntax error would stop updates silently, so json.loads failing is the main check
     updates: dict[str, Any] = json.loads((ROOT / "updates.json").read_text(encoding="utf-8"))
     manifest: dict[str, Any] = json.loads(
@@ -36,12 +60,17 @@ def main() -> None:
         expected: str = f"{RELEASE_URL}/v{version}/studydrive-enhancer-{version}.xpi"
         if entry.get("update_link") != expected:
             errors.append(f"update_link of {version} must be {expected}")
-    if not seen:
-        errors.append(f"no updates listed for {addon_id}")
+            continue
+        # A missing asset makes the update check of every installed copy fail without notice
+        if args.online:
+            reason: str | None = missing_asset(expected)
+            if reason:
+                errors.append(f"update_link of {version} cannot be downloaded: {reason}")
 
     if errors:
         sys.exit("updates.json is invalid:\n" + "\n".join(f"  {error}" for error in errors))
-    print(f"updates.json lists {', '.join(sorted(seen))}")
+    # An empty list is valid: the first release is added only after its .xpi is published
+    print(f"updates.json lists {', '.join(sorted(seen)) or 'no versions'}")
 
 
 if __name__ == "__main__":

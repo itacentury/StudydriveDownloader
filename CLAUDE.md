@@ -21,7 +21,7 @@ Python tooling runs through `uv` (Python 3.11+, stdlib only):
 uv sync                                                    # create .venv with ruff + mypy
 uv run ruff format --check && uv run ruff check && uv run mypy   # check the Python tooling
 uv run build_release.py --dev                              # zip for local testing
-uv run check_updates.py                                    # validate updates.json
+uv run check_updates.py [--online]                         # validate updates.json (and its links)
 ```
 
 Nothing checks the JS/CSS automatically. Verify an extension change by loading it: build the zip
@@ -61,9 +61,10 @@ The release steps live in the README (_Releasing_); do not duplicate them here. 
 
 - Installed Firefox copies poll `updates.json` on **`main`** through `update_url` in the manifest,
   so every change to it goes live as soon as it is merged. `check_updates.py` validates it and
-  the `check-updates` workflow (the only CI) runs the same check.
+  the `check-updates` workflow (the only CI) runs the same check with `--online`, which also
+  requests every `update_link`.
 - An `update_link` must point to the GitHub release asset
   `v<version>/studydrive-enhancer-<version>.xpi`; `check_updates.py` enforces this exact form.
 - Never change the gecko `id` in `manifest.json`: updates and the signature are tied to it.
 - Bump `version` in `manifest.json` for every release; `updates.json` gets the version only after
-  the signed `.xpi` is published.
+  the signed `.xpi` is published, never in the same merge. An empty `updates` list is valid.
