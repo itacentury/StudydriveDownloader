@@ -28,16 +28,13 @@ Requires Chrome 111 or newer.
 2. Open `chrome://extensions` and enable **Developer mode**.
 3. Click **Load unpacked** and select the `extension` folder.
 
-Chrome then shows the warning "Unrecognized manifest key 'browser_specific_settings'". It is harmless: the key only
-holds Firefox settings.
+Chrome then shows the warning "Unrecognized manifest key 'browser_specific_settings'". It is harmless: the key only holds Firefox settings.
 
 ## Development
 
 Load the extension temporarily in Firefox:
 
-1. Pack the source files with `uv run build_release.py --dev` (requires [uv](https://docs.astral.sh/uv/)). This
-   creates `studydrive-enhancer-<version>.zip` in the repository root. It packs the tracked files of `extension/` as
-   they are in the working tree, uncommitted edits included. Without `--dev` the script refuses uncommitted changes.
+1. Pack the source files with `uv run build_release.py --dev` (requires [uv](https://docs.astral.sh/uv/)). This creates `studydrive-enhancer-<version>.zip` in the repository root. It packs the tracked files of `extension/` as they are in the working tree, uncommitted edits included. Without `--dev` the script refuses uncommitted changes.
 2. Open `about:debugging#/runtime/this-firefox` and choose **Load Temporary Add-on…**.
 3. Select the zip file. After every change, rebuild the zip and reload the extension.
 
@@ -50,19 +47,11 @@ Check the Python tooling with `uv run ruff format --check && uv run ruff check &
 ## Releasing
 
 1. Bump `version` in `extension/manifest.json` and merge the changes into `main`.
-2. Tag the release on the up-to-date `main` branch:
-   `git tag v<version>` and `git push origin v<version>`
-3. Check out the tag with `git checkout v<version>` and build the zip with `uv run build_release.py`. The script
-   packs the working tree and refuses to run while `extension/` has uncommitted changes or `HEAD` is not tagged
-   `v<version>`. Builds of the same tag are reproducible: byte-identical with the same Python and zlib version.
+2. Tag the release on the up-to-date `main` branch: `git tag v<version>` and `git push origin v<version>`
+3. Check out the tag with `git checkout v<version>` and build the zip with `uv run build_release.py`. The script packs the working tree and refuses to run while `extension/` has uncommitted changes or `HEAD` is not tagged `v<version>`. Builds of the same tag are reproducible: byte-identical with the same Python and zlib version.
 4. Upload the zip in the [Firefox Add-on Developer Hub](https://addons.mozilla.org/developers/) as a self-distributed ("On your own") version, download the signed `.xpi` and rename it to `studydrive-enhancer-<version>.xpi`.
-5. Publish the GitHub release for the tag with the signed `.xpi` attached, so that the [latest release](https://github.com/itacentury/StudydriveDownloader/releases/latest) link points to it:
-   `gh release create v<version> studydrive-enhancer-<version>.xpi --generate-notes`
-6. Only after the GitHub release is published, add the version to `updates.json` on `main`, with the release asset's
-   download URL as `update_link`. Never merge it together with the version bump: installed copies check this file
-   through `update_url` in the manifest and update themselves, so every change on `main` goes live immediately, and
-   a link to a missing asset makes their update check fail without notice. Check it with
-   `uv run check_updates.py --online` before pushing; CI runs the same check.
+5. Publish the GitHub release for the tag with the signed `.xpi` attached, so that the [latest release](https://github.com/itacentury/StudydriveDownloader/releases/latest) link points to it: `gh release create v<version> studydrive-enhancer-<version>.xpi --generate-notes`
+6. Only after the GitHub release is published, add the version to `updates.json` on `main`, with the release asset's download URL as `update_link`. Never merge it together with the version bump: installed copies check this file through `update_url` in the manifest and update themselves, so every change on `main` goes live immediately, and a link to a missing asset makes their update check fail without notice. Check it with `uv run check_updates.py --online` before pushing; CI runs the same check.
 
 ## Credits
 
