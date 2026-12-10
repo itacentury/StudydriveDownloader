@@ -3,8 +3,6 @@ const EXT_BY_MIME = { "application/pdf": "pdf", "image/png": "png", "image/jpeg"
 
 let clonedButton;
 let title;
-let currentURL;
-let urlparts;
 let documentId;
 let titleBase;
 let titleFileExtension;
@@ -89,9 +87,7 @@ async function initialize() {
     if (initialized) return;
     initialized = true;
     try {
-        currentURL = window.location.href;
-        urlparts = currentURL.split('/');
-        documentId = urlparts[urlparts.length - 1];
+        documentId = location.pathname.split("/").pop();
         // A failed request must not prevent the title fallback below
         docInfo = await getDocInfo(documentId).catch(e => {
             console.error(e);
