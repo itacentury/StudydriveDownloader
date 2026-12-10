@@ -28,8 +28,8 @@ Download the signed `.xpi` file from the [latest release](https://github.com/ita
 
 Load the extension temporarily in Firefox:
 
-1. Pack the source files:
-   `cd extension && zip -r ../studydrive.zip .`
+1. Pack the source files with `python3 build_release.py`. This creates
+   `studydrive-enhancer-<version>.zip` in the repository root.
 2. Open `about:debugging#/runtime/this-firefox` and choose **Load Temporary Add-on…**.
 3. Select the zip file. After every change, rebuild the zip and reload the extension.
 
