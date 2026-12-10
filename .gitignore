@@ -1,4 +1,5 @@
 *.zip
+*.zip.tmp
 .venv/
 .mypy_cache/
 .ruff_cache/
