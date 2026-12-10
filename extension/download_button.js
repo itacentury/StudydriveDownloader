@@ -288,7 +288,7 @@ async function downloadDocument(button) {
 }
 
 async function offerPreview(doc) {
-    const notAvailable = "The original file of this document is not available.";
+    const notAvailable = "The original file of this document is not available or access was refused.";
     const preview = capturedPath === doc.path ? capturedPreview : null;
     if (preview) {
         if (!confirm(`${notAvailable}\n\nDownload the PDF loaded by the document viewer instead? It may contain only some of the pages.`)) return;
@@ -299,7 +299,7 @@ async function offerPreview(doc) {
     const info = await getDocInfo(doc.id).catch(() => null) ?? doc.info;
     const previewUrl = info?.data?.file_preview;
     if (!previewUrl) {
-        alert("This document cannot be downloaded: the original file is not available.");
+        alert("This document cannot be downloaded: the original file is not available or access was refused.");
         return;
     }
     const pages = info?.data?.number_of_pages;
