@@ -243,7 +243,7 @@ async function offerPreview() {
         return;
     }
     // The preview URL carries a token that may have expired since page load
-    const info = await getDocInfo(documentId) ?? docInfo;
+    const info = await getDocInfo(documentId).catch(() => null) ?? docInfo;
     const previewUrl = info?.data?.file_preview;
     if (!previewUrl) {
         alert("This document cannot be downloaded: the original file is not available.");
