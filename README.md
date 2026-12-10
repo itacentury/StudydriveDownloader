@@ -29,11 +29,14 @@ Download the signed `.xpi` file from the [latest release](https://github.com/ita
 Load the extension temporarily in Firefox:
 
 1. Pack the source files with `uv run build_release.py` (requires [uv](https://docs.astral.sh/uv/)). This creates
-   `studydrive-enhancer-<version>.zip` in the repository root.
+   `studydrive-enhancer-<version>.zip` in the repository root. It packs the tracked files of `extension/` as they are
+   in the working tree, uncommitted edits included, so use it for testing only, not for releases.
 2. Open `about:debugging#/runtime/this-firefox` and choose **Load Temporary Add-on…**.
 3. Select the zip file. After every change, rebuild the zip and reload the extension.
 
 Loading the zip instead of `manifest.json` is needed when Firefox runs as Flatpak or Snap: the sandbox only grants access to the selected file, not to the rest of the folder.
+
+Building the zip requires a git checkout: a "Download ZIP" of the source from GitHub cannot build it.
 
 Check the Python tooling with `uv run ruff format --check && uv run ruff check && uv run mypy`.
 
@@ -42,7 +45,8 @@ Check the Python tooling with `uv run ruff format --check && uv run ruff check &
 1. Bump `version` in `extension/manifest.json` and merge the changes into `main`.
 2. Tag the release on the up-to-date `main` branch:
    `git tag v<version>` and `git push origin v<version>`
-3. Build the zip with `uv run build_release.py`.
+3. Build the zip from the tag, so it contains exactly the committed files:
+   `git archive --format=zip --output=studydrive-enhancer-<version>.zip v<version>:extension`
 4. Upload the zip in the [Firefox Add-on Developer Hub](https://addons.mozilla.org/developers/) as a self-distributed ("On your own") version and download the signed `.xpi`.
 5. Publish the GitHub release for the tag with the signed `.xpi` attached, so that the [latest release](https://github.com/itacentury/StudydriveDownloader/releases/latest) link points to it:
    `gh release create v<version> <signed-file>.xpi --generate-notes`
