@@ -7,6 +7,16 @@ div:has(> .feed-placement) {
     display: none !important;
 }
 
+/* Google Ad Manager slot of the inline banner ads */
+[id^="gam-slot-"] {
+    display: none !important;
+}
+
+/* Separate rule: also hide the wrapper with the "Gesponsert" bar below the slot */
+div:has(> [id^="gam-slot-"]) {
+    display: none !important;
+}
+
 /* "Download documents with Premium" promo card */
 div:has(> .bg-gradient-light-blue-400 .logo-studydrive-premium) {
     display: none !important;
