@@ -30,10 +30,12 @@ def missing_asset(url: str) -> str | None:
     # ConnectionResetError or RemoteDisconnected
     except OSError as error:
         return str(error) or type(error).__name__
-    # Nor are protocol errors from a broken server or proxy; repr names the type, which
-    # str(BadStatusLine("")) = "''" lacks and str(IncompleteRead) already contains
-    except http.client.HTTPException as error:
+    # Nor are protocol errors from a broken server or proxy. str(IncompleteRead) already
+    # names the type, the others need it added
+    except http.client.IncompleteRead as error:
         return repr(error)
+    except http.client.HTTPException as error:
+        return f"{type(error).__name__}: {error}"
 
 
 def main() -> None:
