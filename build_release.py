@@ -2,6 +2,7 @@
 """Pack the extension folder into a zip for addons.mozilla.org or temporary loading."""
 
 import json
+import subprocess
 import zipfile
 from pathlib import Path
 
@@ -13,11 +14,12 @@ def main() -> None:
     manifest = json.loads((EXTENSION_DIR / "manifest.json").read_text(encoding="utf-8"))
     output = ROOT / f"studydrive-enhancer-{manifest['version']}.zip"
 
+    # Only tracked files, so leftovers like merge backups never end up in the release
     files = sorted(
-        path
-        for path in EXTENSION_DIR.rglob("*")
-        if path.is_file()
-        and not any(part.startswith(".") for part in path.relative_to(EXTENSION_DIR).parts)
+        ROOT / path
+        for path in subprocess.run(
+            ["git", "ls-files", "extension"], cwd=ROOT, check=True, capture_output=True, text=True
+        ).stdout.splitlines()
     )
 
     # Archive names are relative to the extension folder, so manifest.json sits at the zip root
