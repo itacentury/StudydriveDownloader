@@ -150,7 +150,8 @@ async function getDocInfo(docId) {
     }
     // The document was deleted or made private
     if ([404, 410].includes(docJsonResponse.status)) return null;
-    throw new Error(`the document info could not be loaded (HTTP ${docJsonResponse.status})`);
+    const { status } = docJsonResponse;
+    throw Object.assign(new Error(`the document info could not be loaded (HTTP ${status})`), { status });
 }
 
 function hasTokenPreview(docJson) {
@@ -159,13 +160,8 @@ function hasTokenPreview(docJson) {
 }
 
 function getDocNameAndSaveId(docJson) {
-    if (hasTokenPreview(docJson)) {
-        const id = documentId;
-        // Keep a stored docId; downloadDocument removes it once it stops working
-        chrome.storage.local.get(["docId"], items => {
-            if (items.docId === undefined) chrome.storage.local.set({ docId: id });
-        });
-    }
+    // The current document's token works, so it is the best fallback for documents without one
+    if (hasTokenPreview(docJson)) chrome.storage.local.set({ docId: documentId });
     const filename = docJson?.data?.filename;
     return typeof filename === "string" && filename ? filename : null;
 }
@@ -198,7 +194,11 @@ async function downloadDocument(button) {
                 return;
             }
 
-            const token = await getToken(tokenDocId);
+            const token = await getToken(tokenDocId).catch(e => {
+                // The server refuses this stored docId, so let a working document replace it
+                if (usesStoredId && [401, 403].includes(e.status)) chrome.storage.local.remove("docId");
+                throw e;
+            });
             if (!token) {
                 if (usesStoredId) chrome.storage.local.remove("docId");
                 alert("Download failed: no access token. Reload the page and try again.");
