@@ -159,8 +159,8 @@ async function loadDocument(path) {
         const suffix = `.${apiExt}`.toLowerCase();
         let titleBase = displayName;
         if (displayName.toLowerCase().endsWith(suffix)) {
-            // A display name that is only the suffix would give a hidden file
-            titleBase = displayName.slice(0, -suffix.length) || displayName;
+            // A display name that is only the suffix leaves no name; browsers would save "pdf.pdf"
+            titleBase = displayName.slice(0, -suffix.length) || id;
         }
         const encodedName = `${id}.${apiExt}`;
         return { path, id, info, titleBase, titleExt: apiExt, encodedName, altName, altExt };
