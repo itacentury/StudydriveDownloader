@@ -8,6 +8,7 @@
         window.postMessage({ source: MESSAGE_SOURCE, bytes, path: location.pathname }, window.location.origin);
     }
 
+    // Also in download_button.js, which rechecks because page scripts can post this message
     function startsWithPdf(bytes) {
         if (bytes.byteLength < 4) return false;
         return String.fromCharCode(...new Uint8Array(bytes, 0, 4)) === "%PDF";

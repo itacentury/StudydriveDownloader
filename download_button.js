@@ -30,6 +30,7 @@ window.addEventListener("message", event => {
     if (!capturedPreview || bytes.byteLength > capturedPreview.byteLength) capturedPreview = bytes;
 });
 
+// Also in preview_capture.js; the files run in different worlds and cannot share code
 function startsWithPdf(bytes) {
     if (!(bytes?.byteLength >= 4)) return false;
     return String.fromCharCode(...new Uint8Array(bytes, 0, 4)) === "%PDF";
