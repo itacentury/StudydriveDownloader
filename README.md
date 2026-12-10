@@ -35,7 +35,7 @@ Load the extension temporarily in Firefox:
 
 Loading the zip instead of `manifest.json` is needed when Firefox runs as Flatpak or Snap: the sandbox only grants access to the selected file, not to the rest of the folder.
 
-Check the Python tooling with `uv run ruff format && uv run ruff check && uv run mypy`.
+Check the Python tooling with `uv run ruff format --check && uv run ruff check && uv run mypy`.
 
 ## Releasing
 
