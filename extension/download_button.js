@@ -140,11 +140,15 @@ async function loadDocument(path) {
     });
     rememberTokenDoc(info, id);
     const altName = getFilename(info);
-    // After a navigation the heading belongs to another document. Known limit: the same path does not
-    // prove that Studydrive has already rendered the new heading; reading it after getDocInfo makes
-    // that unlikely. Of the API fields used here, only the CDN filename could replace it
-    const heading = location.pathname === path ? document.querySelector("h1")?.textContent.trim() : null;
-    const title = heading || altName || id;
+    // The API answers for this id, while the heading may still show the previous document
+    const displayName = getDisplayName(info);
+    const apiExt = getApiExtension(info);
+    const apiTitle = displayName && apiExt ? `${displayName}.${apiExt}` : displayName;
+    // After a navigation the heading belongs to another document
+    const heading = !apiTitle && location.pathname === path
+        ? document.querySelector("h1")?.textContent.trim()
+        : null;
+    const title = apiTitle || heading || altName || id;
     const rawExt = getExtension(title);
     const altExt = getExtension(altName);
     // A suffix that is neither a known file type nor the CDN name's extension is part of the name,
@@ -202,6 +206,17 @@ function rememberTokenDoc(docJson, id) {
 function getFilename(docJson) {
     const filename = docJson?.data?.filename;
     return typeof filename === "string" && filename ? filename : null;
+}
+
+// The title without extension, e.g. "Organic Computing II_ Kürzung"
+function getDisplayName(docJson) {
+    const name = docJson?.data?.display_file_name;
+    return typeof name === "string" && name ? name : null;
+}
+
+function getApiExtension(docJson) {
+    const ext = docJson?.data?.extension;
+    return typeof ext === "string" ? getExtension("x." + ext) : null;
 }
 
 async function getToken(docId) {
