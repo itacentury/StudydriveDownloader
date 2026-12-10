@@ -24,7 +24,8 @@ uv run build_release.py --dev                              # zip for local testi
 uv run check_updates.py [--online]                         # validate updates.json (and its links)
 ```
 
-Nothing checks the JS/CSS automatically. Verify an extension change by loading it: build the zip
+The `python` workflow runs the same ruff and mypy checks in CI. Nothing checks the JS/CSS
+automatically. Verify an extension change by loading it: build the zip
 with `--dev` and load it through `about:debugging` in Firefox (see README _Development_; the zip
 instead of `manifest.json` is needed under Flatpak/Snap), or load `extension/` unpacked in Chrome.
 
@@ -61,7 +62,7 @@ The release steps live in the README (_Releasing_); do not duplicate them here. 
 
 - Installed Firefox copies poll `updates.json` on **`main`** through `update_url` in the manifest,
   so every change to it goes live as soon as it is merged. `check_updates.py` validates it and
-  the `check-updates` workflow (the only CI) runs the same check with `--online`, which also
+  the `check-updates` workflow runs the same check with `--online`, which also
   requests every `update_link`.
 - An `update_link` must point to the GitHub release asset
   `v<version>/studydrive-enhancer-<version>.xpi`; `check_updates.py` enforces this exact form.

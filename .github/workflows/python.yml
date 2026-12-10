@@ -1,0 +1,25 @@
+name: Check Python tooling
+
+on:
+  push:
+    paths:
+      - "**.py"
+      - pyproject.toml
+      - uv.lock
+      - .github/workflows/python.yml
+  pull_request:
+    paths:
+      - "**.py"
+      - pyproject.toml
+      - uv.lock
+      - .github/workflows/python.yml
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run --locked ruff format --check
+      - run: uv run --locked ruff check
+      - run: uv run --locked mypy
