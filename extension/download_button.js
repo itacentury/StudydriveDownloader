@@ -206,7 +206,10 @@ async function downloadDocument(button) {
 
             const token = await getToken(tokenDocId).catch(e => {
                 // The server refuses this stored docId, so let a working document replace it
-                if (usesStoredId && [401, 403].includes(e.status)) dropStoredId(tokenDocId);
+                if (usesStoredId && [401, 403].includes(e.status)) {
+                    dropStoredId(tokenDocId);
+                    e.message += ". Open any PDF document once, then try again.";
+                }
                 throw e;
             });
             if (!token) {
