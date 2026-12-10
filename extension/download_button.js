@@ -1,5 +1,7 @@
 const MUT_SELECTOR = '[data-specific-auth-trigger="download"]';
 const EXT_BY_MIME = { "application/pdf": "pdf", "image/png": "png", "image/jpeg": "jpg" };
+const KNOWN_EXTS = new Set(["pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "odt", "odp", "ods",
+    "rtf", "txt", "csv", "zip", "png", "jpg", "jpeg"]);
 
 let title;
 let documentId;
@@ -234,8 +236,9 @@ async function downloadDocument(button) {
             const ext = usedAlternative
                 ? altExt ?? titleFileExtension ?? "pdf"
                 : titleFileExtension ?? altExt ?? "pdf";
-            // The CDN found another extension, so the title's suffix was part of the name
-            const base = usedAlternative && altExt && altExt !== titleFileExtension ? title : titleBase;
+            // A title suffix that is no known file type was part of the name, e.g. "Blatt 1.2b"
+            const titleExtIsReal = KNOWN_EXTS.has(titleFileExtension?.toLowerCase());
+            const base = usedAlternative && altExt && !titleExtIsReal ? title : titleBase;
             saveBlob(await fileResponse.blob(), `${base}.${ext}`);
         } catch (e) {
             console.error(e);
