@@ -18,7 +18,7 @@ select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF", "PTH", "C4", "RET", "PL"]
 [tool.mypy]
 strict = true
 python_version = "3.11"
-files = ["build_release.py"]
+files = ["build_release.py", "check_updates.py"]
 
 [dependency-groups]
 dev = [

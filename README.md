@@ -59,7 +59,8 @@ Check the Python tooling with `uv run ruff format --check && uv run ruff check &
 5. Publish the GitHub release for the tag with the signed `.xpi` attached, so that the [latest release](https://github.com/itacentury/StudydriveDownloader/releases/latest) link points to it:
    `gh release create v<version> studydrive-enhancer-<version>.xpi --generate-notes`
 6. Add the version to `updates.json` on `main`, with the release asset's download URL as `update_link`. Installed
-   copies check this file through `update_url` in the manifest and update themselves.
+   copies check this file through `update_url` in the manifest and update themselves, so every change on `main`
+   goes live immediately. Check it with `uv run check_updates.py` before pushing; CI runs the same check.
 
 ## Credits
 
