@@ -22,10 +22,17 @@ def main() -> None:
         ).stdout.splitlines()
     )
 
-    # Archive names are relative to the extension folder, so manifest.json sits at the zip root
-    with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
-        for path in files:
-            archive.write(path, path.relative_to(EXTENSION_DIR).as_posix())
+    # Write to a temporary file first, so a failed build never leaves a truncated zip behind
+    tmp = output.with_suffix(".zip.tmp")
+    try:
+        # Archive names are relative to the extension folder, so manifest.json sits at the zip root
+        with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as archive:
+            for path in files:
+                archive.write(path, path.relative_to(EXTENSION_DIR).as_posix())
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
+    tmp.replace(output)
 
     print(f"Created {output.name}:")
     for path in files:
