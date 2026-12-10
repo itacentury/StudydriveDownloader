@@ -35,11 +35,17 @@ def main() -> None:
     output = ROOT / f"studydrive-enhancer-{manifest['version']}.zip"
 
     # Only tracked files, so leftovers like merge backups never end up in the release
+    # -z keeps non-ASCII paths unquoted
     files = sorted(
         ROOT / path
         for path in subprocess.run(
-            ["git", "ls-files", "extension"], cwd=ROOT, check=True, capture_output=True, text=True
-        ).stdout.splitlines()
+            ["git", "ls-files", "-z", "extension"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.split("\0")
+        if path
     )
 
     # Write to a temporary file first, so a failed build never leaves a truncated zip behind
