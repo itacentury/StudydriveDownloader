@@ -152,17 +152,26 @@ async function loadDocument(path) {
     });
     rememberTokenDoc(info, id);
     const altName = getFilename(info);
+    const altExt = getExtension(altName);
     // The API answers for this id, while the heading may still show the previous document
     const displayName = getDisplayName(info);
-    const apiExt = getApiExtension(info);
-    const apiTitle = displayName && apiExt ? `${displayName}.${apiExt}` : displayName;
+    if (displayName) {
+        const apiExt = getApiExtension(info);
+        const suffix = apiExt ? `.${apiExt}`.toLowerCase() : null;
+        let titleBase = displayName;
+        if (suffix && displayName.toLowerCase().endsWith(suffix)) {
+            titleBase = displayName.slice(0, -suffix.length);
+        }
+        const encodedName = apiExt ? `${id}.${apiExt}` : encodeURIComponent(titleBase);
+        return { path, id, info, titleBase, titleExt: apiExt, encodedName, altName, altExt };
+    }
+
     // After a navigation the heading belongs to another document
-    const heading = !apiTitle && location.pathname === path
+    const heading = location.pathname === path
         ? document.querySelector("h1")?.textContent.trim()
         : null;
-    const title = apiTitle || heading || altName || id;
+    const title = heading || altName || id;
     const rawExt = getExtension(title);
-    const altExt = getExtension(altName);
     // A suffix that is neither a known file type nor the CDN name's extension is part of the name,
     // e.g. "Blatt 1.2b" or "Folien v2.final"
     const isRealExt = rawExt !== null
@@ -226,9 +235,10 @@ function getDisplayName(docJson) {
     return typeof name === "string" && name ? name : null;
 }
 
+// Unlike a guessed suffix, the API's extension may be longer than five characters, e.g. "numbers"
 function getApiExtension(docJson) {
     const ext = docJson?.data?.extension;
-    return typeof ext === "string" ? getExtension("x." + ext) : null;
+    return typeof ext === "string" && /^(?=.*[a-z])[a-z0-9]{1,16}$/i.test(ext) ? ext : null;
 }
 
 async function getToken(docId) {
