@@ -226,11 +226,7 @@ async function downloadDocument(button) {
             }
 
             let urlString = `https://cdn.studydrive.net/d/prod/documents/${documentId}/original/${encodedName}?token=${token}`;
-            //        console.log(urlString);
-
             let fileResponse = await fetch(urlString);
-            //        console.log("fileResponse");
-            //        console.log(fileResponse);
             let usedAlternative = false;
             if (fileResponse.status === 404 && alternativeName) {
                 urlString = `https://cdn.studydrive.net/d/prod/documents/${documentId}/original/${encodeURIComponent(alternativeName)}?token=${token}`;
