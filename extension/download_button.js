@@ -4,21 +4,13 @@ const KNOWN_EXTS = new Set(["pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", 
     "rtf", "txt", "csv", "zip", "png", "jpg", "jpeg", "pps", "ppsx", "odg", "tex", "md", "gif", "webp",
     "tif", "tiff", "heic", "rar", "7z", "epub"]);
 
-let title;
-let documentId;
-let titleBase;
-let titleFileExtension;
-let encodedName;
-let alternativeName;
-let docInfo;
-// Pending or finished initialize() for documentPath
+// Pending or finished loadDocument() for initPath; Studydrive may navigate without reloading
 let initPromise = null;
+let initPath = null;
 // PDF bytes loaded by Studydrive's viewer, sent by preview_capture.js
 let capturedPreview = null;
 // Studydrive may switch documents without reloading, so a capture is only valid for its page
 let capturedPath = null;
-// The page documentId and titleBase belong to; Studydrive may navigate without reloading
-let documentPath = null;
 
 window.addEventListener("message", event => {
     if (event.source !== window || event.data?.source !== "studydrive-enhancer-preview") return;
@@ -83,7 +75,7 @@ function replaceButton(downloadButton) {
     clone.appendChild(spinner);
     clone.addEventListener('click', () => downloadDocument(clone));
     setLoading(clone, true);
-    const start = () => initialize().finally(() => setLoading(clone, false));
+    const start = () => initialize().catch(console.error).finally(() => setLoading(clone, false));
     if (document.readyState !== 'loading') {
         start();
     } else {
@@ -91,35 +83,37 @@ function replaceButton(downloadButton) {
     }
 }
 
-// Loads the document state once per page path, again after a failure; never rejects
+// Loads the state of the current page's document once per path, again after a failure
 function initialize() {
-    if (initPromise && documentPath === location.pathname) return initPromise;
-    documentPath = location.pathname;
-    documentId = documentPath.split("/").filter(Boolean).pop();
-    initPromise = loadDocument(documentPath);
-    return initPromise;
+    const path = location.pathname;
+    if (initPromise && initPath === path) return initPromise;
+    initPath = path;
+    const promise = loadDocument(path);
+    initPromise = promise;
+    const retry = () => {
+        if (initPromise === promise) initPromise = null;
+    };
+    promise.then(doc => { if (doc.info === null) retry(); }, retry);
+    return promise;
 }
 
+// The result belongs to path only, so a download keeps its document even if Studydrive navigates
 async function loadDocument(path) {
-    try {
-        // A failed request must not prevent the title fallback below
-        const info = await getDocInfo(documentId).catch(e => {
-            console.error(e);
-            return null;
-        });
-        // A newer initialize() for another page took over meanwhile
-        if (path !== documentPath) return;
-        docInfo = info;
-        rememberTokenDoc(docInfo);
-        alternativeName = getFilename(docInfo);
-        title = document.querySelector("h1")?.textContent.trim() || alternativeName || documentId;
-        titleFileExtension = getExtension(title);
-        titleBase = titleFileExtension !== null ? title.slice(0, -(titleFileExtension.length + 1)) : title;
-        encodedName = titleFileExtension !== null ? documentId + "." + titleFileExtension : encodeURIComponent(title);
-        if (info === null) initPromise = null;
-    } catch (e) {
+    const id = path.split("/").filter(Boolean).pop();
+    // A failed request must not prevent the title fallback below
+    const info = await getDocInfo(id).catch(e => {
         console.error(e);
-    }
+        return null;
+    });
+    rememberTokenDoc(info, id);
+    const altName = getFilename(info);
+    // After a navigation the heading belongs to another document
+    const heading = location.pathname === path ? document.querySelector("h1")?.textContent.trim() : null;
+    const title = heading || altName || id;
+    const titleExt = getExtension(title);
+    const titleBase = titleExt !== null ? title.slice(0, -(titleExt.length + 1)) : title;
+    const encodedName = titleExt !== null ? id + "." + titleExt : encodeURIComponent(title);
+    return { path, id, info, title, titleBase, titleExt, encodedName, altName };
 }
 
 // Names like "Kapitel 3. Zusammenfassung" or "Übung 3.1" contain dots that do not start an extension
@@ -159,8 +153,8 @@ function hasTokenPreview(docJson) {
 }
 
 // The current document's token works, so it is the best fallback for documents without one
-function rememberTokenDoc(docJson) {
-    if (hasTokenPreview(docJson)) chrome.storage.local.set({ docId: documentId });
+function rememberTokenDoc(docJson, id) {
+    if (hasTokenPreview(docJson)) chrome.storage.local.set({ docId: id });
 }
 
 function getFilename(docJson) {
@@ -193,11 +187,12 @@ async function downloadDocument(button) {
 
     chrome.storage.local.get(["docId"], async items => {
         try {
-            // Studydrive may have navigated to another document since the last initialize()
-            await initialize();
+            // Studydrive may have navigated to another document since the last initialize(),
+            // and may navigate again while this download runs, so use only doc from here on
+            const doc = await initialize();
             // A stored docId may belong to a deleted document, so prefer the current one
-            const tokenDocId = hasTokenPreview(docInfo) ? documentId : items.docId;
-            const usesStoredId = !hasTokenPreview(docInfo);
+            const tokenDocId = hasTokenPreview(doc.info) ? doc.id : items.docId;
+            const usesStoredId = !hasTokenPreview(doc.info);
             if (tokenDocId === undefined) {
                 alert("Please try downloading a pdf document as your first download!");
                 return;
@@ -220,16 +215,16 @@ async function downloadDocument(button) {
                 return;
             }
 
-            let urlString = `https://cdn.studydrive.net/d/prod/documents/${documentId}/original/${encodedName}?token=${token}`;
+            let urlString = `https://cdn.studydrive.net/d/prod/documents/${doc.id}/original/${doc.encodedName}?token=${token}`;
             let fileResponse = await fetch(urlString);
             let usedAlternative = false;
-            if (fileResponse.status === 404 && alternativeName) {
-                urlString = `https://cdn.studydrive.net/d/prod/documents/${documentId}/original/${encodeURIComponent(alternativeName)}?token=${token}`;
+            if (fileResponse.status === 404 && doc.altName) {
+                urlString = `https://cdn.studydrive.net/d/prod/documents/${doc.id}/original/${encodeURIComponent(doc.altName)}?token=${token}`;
                 fileResponse = await fetch(urlString);
                 usedAlternative = true;
             }
             if (fileResponse.status === 404) {
-                await offerPreview();
+                await offerPreview(doc);
                 return;
             }
             if (!fileResponse.ok) {
@@ -243,16 +238,16 @@ async function downloadDocument(button) {
                 return;
             }
             // The name that was found on the CDN knows the real file type best
-            const altExt = getExtension(alternativeName);
+            const altExt = getExtension(doc.altName);
             const ext = usedAlternative
-                ? altExt ?? titleFileExtension ?? "pdf"
-                : titleFileExtension ?? altExt ?? "pdf";
+                ? altExt ?? doc.titleExt ?? "pdf"
+                : doc.titleExt ?? altExt ?? "pdf";
             // A title suffix that neither matches the CDN name's extension nor is a known file type
             // was part of the name, e.g. "Blatt 1.2b"
-            const titleExt = titleFileExtension?.toLowerCase();
+            const titleExt = doc.titleExt?.toLowerCase();
             const titleExtIsReal = titleExt !== undefined
                 && (titleExt === altExt?.toLowerCase() || KNOWN_EXTS.has(titleExt));
-            const base = usedAlternative && altExt && !titleExtIsReal ? title : titleBase;
+            const base = usedAlternative && altExt && !titleExtIsReal ? doc.title : doc.titleBase;
             saveBlob(await fileResponse.blob(), `${base}.${ext}`);
         } catch (e) {
             console.error(e);
@@ -263,16 +258,16 @@ async function downloadDocument(button) {
     });
 }
 
-async function offerPreview() {
+async function offerPreview(doc) {
     const notAvailable = "The original file of this document is not available.";
-    const preview = capturedPath === documentPath ? capturedPreview : null;
+    const preview = capturedPath === doc.path ? capturedPreview : null;
     if (preview) {
         if (!confirm(`${notAvailable}\n\nDownload the PDF loaded by the document viewer instead? It may contain only some of the pages.`)) return;
-        saveBlob(new Blob([preview], { type: "application/pdf" }), `${titleBase} (preview).pdf`);
+        saveBlob(new Blob([preview], { type: "application/pdf" }), `${doc.titleBase} (preview).pdf`);
         return;
     }
     // The preview URL carries a token that may have expired since page load
-    const info = await getDocInfo(documentId).catch(() => null) ?? docInfo;
+    const info = await getDocInfo(doc.id).catch(() => null) ?? doc.info;
     const previewUrl = info?.data?.file_preview;
     if (!previewUrl) {
         alert("This document cannot be downloaded: the original file is not available.");
@@ -293,7 +288,7 @@ async function offerPreview() {
     const previewBlob = await previewResponse.blob();
     const mime = previewBlob.type.split(";")[0].trim();
     const ext = EXT_BY_MIME[mime] ?? "pdf";
-    saveBlob(previewBlob, `${titleBase} (preview).${ext}`);
+    saveBlob(previewBlob, `${doc.titleBase} (preview).${ext}`);
 }
 
 function saveBlob(fileBlob, fileName) {
