@@ -77,16 +77,22 @@ function observe() {
 
 // The scripts run on every page, since client-side navigation into a document injects nothing
 function isDocPage() {
-    return /\/doc\//.test(location.pathname);
+    return docIdOf(location.pathname) !== null;
 }
 
-// A button inside a card that links to another document, e.g. a related document, is not ours
+// Document URLs end in the id; the language prefix and the slug may differ for the same document
+function docIdOf(path) {
+    return /\/doc\//.test(path) ? path.split("/").filter(Boolean).pop() : null;
+}
+
+// A button inside a card that links to another document, e.g. a related document, is not ours.
+// Known limit: a card that is clickable without an <a> still gets its button replaced, and that
+// button downloads the current page's document.
 function belongsToOtherDoc(button) {
     const href = button.closest("a[href]")?.href;
     if (!href) return false;
-    const { pathname } = new URL(href, location.href);
-    const trim = path => path.replace(/\/+$/, "");
-    return /\/doc\//.test(pathname) && trim(pathname) !== trim(location.pathname);
+    const id = docIdOf(new URL(href, location.href).pathname);
+    return id !== null && id !== docIdOf(location.pathname);
 }
 
 function replaceButton(downloadButton) {
@@ -126,7 +132,7 @@ function initialize() {
 
 // The result belongs to path only, so a download keeps its document even if Studydrive navigates
 async function loadDocument(path) {
-    const id = path.split("/").filter(Boolean).pop();
+    const id = docIdOf(path);
     // A failed request must not prevent the title fallback below
     const info = await getDocInfo(id).catch(e => {
         console.error(e);
