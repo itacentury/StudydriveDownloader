@@ -50,7 +50,8 @@ Check the Python tooling with `uv run ruff format --check && uv run ruff check &
 2. Tag the release on the up-to-date `main` branch:
    `git tag v<version>` and `git push origin v<version>`
 3. Check out the tag with `git checkout v<version>` and build the zip with `uv run build_release.py`. The script
-   packs the working tree and refuses to run while `extension/` has uncommitted changes.
+   packs the working tree and refuses to run while `extension/` has uncommitted changes or `HEAD` is not tagged
+   `v<version>`. Builds of the same tag are byte-identical.
 4. Upload the zip in the [Firefox Add-on Developer Hub](https://addons.mozilla.org/developers/) as a self-distributed ("On your own") version and download the signed `.xpi`.
 5. Publish the GitHub release for the tag with the signed `.xpi` attached, so that the [latest release](https://github.com/itacentury/StudydriveDownloader/releases/latest) link points to it:
    `gh release create v<version> <signed-file>.xpi --generate-notes`

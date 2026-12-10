@@ -10,6 +10,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 EXTENSION_DIR = ROOT / "extension"
+# A fixed timestamp makes two builds of the same tag byte-identical
+ZIP_DATE_TIME = (1980, 1, 1, 0, 0, 0)
+
+
+def git(*args: str) -> str:
+    return subprocess.run(
+        ["git", *args], cwd=ROOT, check=True, capture_output=True, text=True
+    ).stdout
 
 
 def main() -> None:
@@ -21,32 +29,29 @@ def main() -> None:
 
     # The working tree is packed, so uncommitted edits would silently end up in a release
     if not args.dev:
-        changes = subprocess.run(
-            ["git", "status", "--porcelain", "--", "extension"],
-            cwd=ROOT,
-            check=True,
-            capture_output=True,
-            text=True,
-        ).stdout
+        changes = git("status", "--porcelain", "--", "extension")
         if changes:
-            sys.exit(f"extension/ has uncommitted changes, commit them or pass --dev:\n{changes}")
+            sys.exit(
+                "extension/ has uncommitted changes, commit them or pass --dev. Untracked files"
+                f" are refused too as a safety net, although they would not be packed:\n{changes}"
+            )
 
     manifest = json.loads((EXTENSION_DIR / "manifest.json").read_text(encoding="utf-8"))
-    output = ROOT / f"studydrive-enhancer-{manifest['version']}.zip"
+    version = manifest["version"]
+    output = ROOT / f"studydrive-enhancer-{version}.zip"
+
+    # Catches a forgotten version bump or a build from the wrong checkout
+    if not args.dev and f"v{version}" not in git("tag", "--points-at", "HEAD").split():
+        sys.exit(f"HEAD is not tagged v{version}, check out the release tag or pass --dev")
 
     # Only tracked files, so leftovers like merge backups never end up in the release
     # -z keeps non-ASCII paths unquoted
-    files = sorted(
-        ROOT / path
-        for path in subprocess.run(
-            ["git", "ls-files", "-z", "extension"],
-            cwd=ROOT,
-            check=True,
-            capture_output=True,
-            text=True,
-        ).stdout.split("\0")
-        if path
-    )
+    files = sorted(ROOT / path for path in git("ls-files", "-z", "extension").split("\0") if path)
+    # With --dev, a tracked file may be deleted in the working tree
+    for path in files:
+        if not path.exists():
+            print(f"warning: skipping deleted file {path.relative_to(ROOT)}", file=sys.stderr)
+    files = [path for path in files if path.exists()]
 
     # Write to a temporary file first, so a failed build never leaves a truncated zip behind
     tmp = output.with_suffix(".zip.tmp")
@@ -54,7 +59,10 @@ def main() -> None:
         # Archive names are relative to the extension folder, so manifest.json sits at the zip root
         with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as archive:
             for path in files:
-                archive.write(path, path.relative_to(EXTENSION_DIR).as_posix())
+                info = zipfile.ZipInfo(path.relative_to(EXTENSION_DIR).as_posix(), ZIP_DATE_TIME)
+                info.compress_type = zipfile.ZIP_DEFLATED
+                info.external_attr = 0o644 << 16
+                archive.writestr(info, path.read_bytes())
     except BaseException:
         tmp.unlink(missing_ok=True)
         raise
