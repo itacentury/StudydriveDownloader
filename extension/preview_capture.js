@@ -1,8 +1,19 @@
 // Runs in the page (MAIN world) to see the requests of Studydrive's own viewer.
 // Adapted from phawdk/studydrive-download: https://github.com/phawdk/studydrive-download
 (() => {
-    const PREVIEW_URL = /studydrive\.net\/file-preview/;
     const MESSAGE_SOURCE = "studydrive-enhancer-preview";
+
+    function isPreviewUrl(url) {
+        let parsed;
+        try {
+            parsed = new URL(url, location.href);
+        } catch {
+            return false;
+        }
+        const host = parsed.hostname;
+        const isStudydrive = host === "studydrive.net" || host.endsWith(".studydrive.net");
+        return isStudydrive && parsed.pathname.startsWith("/file-preview");
+    }
 
     function post(bytes) {
         window.postMessage({ source: MESSAGE_SOURCE, bytes, path: location.pathname }, window.location.origin);
@@ -20,7 +31,7 @@
         try {
             const url = input instanceof Request ? input.url : String(input);
             // Viewers may load large files in chunks (HTTP 206); only whole PDFs are useful
-            if (response.status === 200 && PREVIEW_URL.test(url)) {
+            if (response.status === 200 && isPreviewUrl(url)) {
                 // Not awaited, so the viewer gets its response without delay
                 response.clone().arrayBuffer()
                     .then(bytes => { if (startsWithPdf(bytes)) post(bytes); })
@@ -35,7 +46,7 @@
     const originalOpen = XMLHttpRequest.prototype.open;
     XMLHttpRequest.prototype.open = function (method, url) {
         try {
-            if (PREVIEW_URL.test(String(url))) {
+            if (isPreviewUrl(String(url))) {
                 this.addEventListener("load", async () => {
                     try {
                         if (this.status !== 200) return;
