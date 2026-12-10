@@ -41,18 +41,13 @@ function startsWithPdf(bytes) {
 
 const mo = new MutationObserver(onMutation);
 // in case the content script was injected after the page is partially loaded
-onMutation([{
-    addedNodes: [document.documentElement]
-}]);
+onMutation([{ addedNodes: [document.documentElement] }]);
 observe();
 
 // Keeps observing, so a button re-rendered by Studydrive is replaced again.
 // The clones lose the trigger attribute and therefore never match.
 function onMutation(mutations) {
-    for (const {
-            addedNodes
-        }
-        of mutations) {
+    for (const { addedNodes } of mutations) {
         for (const n of addedNodes) {
             if (n.tagName) {
                 if (n.matches(MUT_SELECTOR)) {
