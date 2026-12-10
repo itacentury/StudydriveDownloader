@@ -4,10 +4,12 @@
 (() => {
     // The MAIN world is not unloaded by an extension update, so without this flag every update would
     // wrap the hooks once more and post each PDF once per layer. Symbol.for is shared by all copies.
-    // Known limits: a copy from before this flag gets wrapped once more, and a page that replaces
-    // window.fetch drops the flag. Both only cost memory: the receiver keeps the first post.
+    // It is kept on window, not on our fetch wrapper, which a page script may wrap in turn.
+    // Known limit: a copy from before this flag gets wrapped once more. That only costs memory:
+    // the receiver keeps the first post.
     const HOOKED = Symbol.for("studydrive-enhancer-preview-hooked");
-    if (window.fetch[HOOKED]) return;
+    if (window[HOOKED]) return;
+    window[HOOKED] = true;
     const MESSAGE_SOURCE = "studydrive-enhancer-preview";
     // Kept here instead of on the XHR, where page scripts could see and change them
     const previewPaths = new WeakMap();
@@ -62,7 +64,6 @@
         }
         return response;
     };
-    window.fetch[HOOKED] = true;
 
     const originalOpen = XMLHttpRequest.prototype.open;
     XMLHttpRequest.prototype.open = function (method, url) {
