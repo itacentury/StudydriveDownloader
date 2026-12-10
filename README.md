@@ -28,6 +28,9 @@ Requires Chrome 111 or newer.
 2. Open `chrome://extensions` and enable **Developer mode**.
 3. Click **Load unpacked** and select the `extension` folder.
 
+Chrome then shows the warning "Unrecognized manifest key 'browser_specific_settings'". It is harmless: the key only
+holds Firefox settings.
+
 ## Development
 
 Load the extension temporarily in Firefox:
