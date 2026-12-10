@@ -239,7 +239,7 @@ async function offerPreview() {
     const notAvailable = "The original file of this document is not available.";
     const preview = capturedPath === documentPath ? capturedPreview : null;
     if (preview) {
-        if (!confirm(`${notAvailable}\n\nDownload the PDF loaded by the document viewer instead?`)) return;
+        if (!confirm(`${notAvailable}\n\nDownload the PDF loaded by the document viewer instead? It may contain only some of the pages.`)) return;
         saveBlob(new Blob([preview], { type: "application/pdf" }), `${titleBase} (preview).pdf`);
         return;
     }
