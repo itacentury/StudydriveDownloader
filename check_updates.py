@@ -26,10 +26,8 @@ def missing_asset(url: str) -> str | None:
         return f"HTTP {error.code}"
     except urllib.error.URLError as error:
         return str(error.reason)
-    # A timeout while reading the response is not wrapped in URLError
-    except TimeoutError:
-        return "timed out"
-    # Neither are other connection errors, e.g. ConnectionResetError or RemoteDisconnected
+    # Errors while reading the response are not wrapped in URLError, e.g. a timeout,
+    # ConnectionResetError or RemoteDisconnected
     except OSError as error:
         return str(error)
     # Nor are protocol errors from a broken server or proxy; str(BadStatusLine("")) is only "''"
