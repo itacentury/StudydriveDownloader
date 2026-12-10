@@ -15,8 +15,9 @@
         return isStudydrive && parsed.pathname.startsWith("/file-preview");
     }
 
-    function post(bytes) {
-        window.postMessage({ source: MESSAGE_SOURCE, bytes, path: location.pathname }, window.location.origin);
+    // path is the page that started the request; Studydrive may navigate before the body arrives
+    function post(bytes, path) {
+        window.postMessage({ source: MESSAGE_SOURCE, bytes, path }, window.location.origin);
     }
 
     // Also in download_button.js, which rechecks because page scripts can post this message
@@ -27,6 +28,7 @@
 
     const originalFetch = window.fetch;
     window.fetch = async function (input, init) {
+        const path = location.pathname;
         const response = await originalFetch.apply(this, arguments);
         try {
             const url = input instanceof Request ? input.url : String(input);
@@ -34,7 +36,7 @@
             if (response.status === 200 && isPreviewUrl(url)) {
                 // Not awaited, so the viewer gets its response without delay
                 response.clone().arrayBuffer()
-                    .then(bytes => { if (startsWithPdf(bytes)) post(bytes); })
+                    .then(bytes => { if (startsWithPdf(bytes)) post(bytes, path); })
                     .catch(console.error);
             }
         } catch (e) {
@@ -47,16 +49,17 @@
     XMLHttpRequest.prototype.open = function (method, url) {
         try {
             // Set on every open(), since a reused XHR may load a different URL next time
-            this.__sdeIsPreview = isPreviewUrl(String(url));
+            this.__sdePreviewPath = isPreviewUrl(String(url)) ? location.pathname : null;
             // One listener per XHR, otherwise a reused one would post the same PDF several times
-            if (this.__sdeIsPreview && !this.__sdeHooked) {
+            if (this.__sdePreviewPath !== null && !this.__sdeHooked) {
                 this.__sdeHooked = true;
                 this.addEventListener("load", async () => {
                     try {
-                        if (!this.__sdeIsPreview || this.status !== 200) return;
+                        const path = this.__sdePreviewPath;
+                        if (path === null || this.status !== 200) return;
                         let body = this.response;
                         if (body instanceof Blob) body = await body.arrayBuffer();
-                        if (body instanceof ArrayBuffer && startsWithPdf(body)) post(body);
+                        if (body instanceof ArrayBuffer && startsWithPdf(body)) post(body, path);
                     } catch (e) {
                         console.error(e);
                     }
