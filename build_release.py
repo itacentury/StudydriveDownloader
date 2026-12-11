@@ -62,6 +62,15 @@ def main() -> None:
         files.append(path)
     files.sort()
 
+    # Without --dev untracked files are refused above; here a new file would silently be missing
+    if args.dev:
+        untracked: list[str] = git(
+            "ls-files", "--others", "--exclude-standard", "-z", "--", "extension"
+        ).split("\0")
+        for name in untracked:
+            if name:
+                print(f"warning: not packed, untracked file {name}", file=sys.stderr)
+
     # Write to a temporary file first, so a failed build never leaves a truncated zip behind
     tmp: Path = output.with_suffix(".zip.tmp")
     try:
