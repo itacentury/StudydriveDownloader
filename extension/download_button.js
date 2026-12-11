@@ -70,16 +70,14 @@ observe();
 function onClick(event) {
     const button = event.target.closest?.(MUT_SELECTOR);
     if (!button || !isDocPage() || belongsToOtherDoc(button)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
     // In Chrome an orphaned script keeps its listener after an extension update or reload, and
     // no new instance is injected into open tabs. Firefox unloads the old script completely.
     if (!chrome.runtime?.id) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
         alert("The extension was updated. Reload the page and try again.");
         return;
     }
-    event.preventDefault();
-    event.stopImmediatePropagation();
     downloadDocument(button);
 }
 
