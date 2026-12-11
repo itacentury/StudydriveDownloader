@@ -297,82 +297,77 @@ async function downloadDocument(button) {
     if (button.disabled) return;
     setLoading(button, true);
 
-    // A click can still reach a script that is orphaned in between, whose extension APIs throw.
-    // Keep only the storage call in this try: any other throw would show the wrong message.
-    try {
-        chrome.storage.local.get(["docId"], async items => {
-            try {
-                // Studydrive may have navigated away from the document since the click
-                if (!isDocPage()) {
-                    alert("Open a document to download it.");
-                    return;
-                }
-                // Studydrive may have navigated to another document since the last initialize(),
-                // and may navigate again while this download runs, so use only doc from here on
-                const doc = await initialize();
-                // A stored docId may belong to a deleted document, so prefer the current one
-                const tokenDocId = hasTokenPreview(doc.info) ? doc.id : items.docId;
-                const usesStoredId = !hasTokenPreview(doc.info);
-                if (tokenDocId === undefined) {
-                    alert(`Download failed: no access token stored yet. ${OPEN_PDF_HINT}`);
-                    return;
-                }
-
-                const token = await getToken(tokenDocId).catch(e => {
-                    // The server refuses this stored docId, so let a working document replace it
-                    if (usesStoredId && [401, 403].includes(e.status)) {
-                        dropStoredId(tokenDocId);
-                        e.message += `. ${OPEN_PDF_HINT}`;
-                    }
-                    throw e;
-                });
-                if (!token) {
-                    if (usesStoredId) dropStoredId(tokenDocId);
-                    const hint = usesStoredId
-                        ? OPEN_PDF_HINT
-                        : "Reload the page and try again.";
-                    alert(`Download failed: no access token. ${hint}`);
-                    return;
-                }
-
-                const cdnUrl = name =>
-                    `https://cdn.studydrive.net/d/prod/documents/${doc.id}/original/${name}?token=${encodeURIComponent(token)}`;
-                let fileResponse = await fetch(cdnUrl(doc.encodedName));
-                // The token was just issued, so a refusal concerns this file, not the stored docId.
-                // S3-like CDNs answer 403 for missing objects too.
-                const isMissing = response => [403, 404].includes(response.status);
-                let usedAlternative = false;
-                const altEncoded = doc.altName && encodeURIComponent(doc.altName);
-                if (isMissing(fileResponse) && altEncoded && altEncoded !== doc.encodedName) {
-                    fileResponse = await fetch(cdnUrl(altEncoded));
-                    usedAlternative = true;
-                }
-                if (isMissing(fileResponse)) {
-                    await offerPreview(doc);
-                    return;
-                }
-                if (!fileResponse.ok) {
-                    alert(`Download failed (HTTP ${fileResponse.status}).`);
-                    return;
-                }
-                const blob = await fileResponse.blob();
-                // The name that was found on the CDN knows the real file type best
-                const nameExt = usedAlternative ? doc.altExt ?? doc.titleExt : doc.titleExt ?? doc.altExt;
-                saveBlob(blob, `${doc.titleBase}.${nameExt ?? extFromBlob(blob) ?? "pdf"}`);
-                // The capture is only a fallback for a missing original, so it is no longer needed.
-                // It is kept after a preview download, so a second click offers the same file.
-                if (capturedPath === doc.path) capturedPreview = null;
-            } catch (e) {
-                console.error(e);
-                alert(`Download failed: ${e.message}`);
-            } finally {
-                setLoading(button, false);
+    // Known limit: if the extension is orphaned while this call is pending, its callback may
+    // never run, and the spinner stays until the page is reloaded.
+    chrome.storage.local.get(["docId"], async items => {
+        try {
+            // Studydrive may have navigated away from the document since the click
+            if (!isDocPage()) {
+                alert("Open a document to download it.");
+                return;
             }
-        });
-    } catch {
-        setLoading(button, false);
-        alert("The extension was updated. Reload the page and try again.");
-    }
+            // Studydrive may have navigated to another document since the last initialize(),
+            // and may navigate again while this download runs, so use only doc from here on
+            const doc = await initialize();
+            // A stored docId may belong to a deleted document, so prefer the current one
+            const tokenDocId = hasTokenPreview(doc.info) ? doc.id : items.docId;
+            const usesStoredId = !hasTokenPreview(doc.info);
+            if (tokenDocId === undefined) {
+                alert(`Download failed: no access token stored yet. ${OPEN_PDF_HINT}`);
+                return;
+            }
+
+            const token = await getToken(tokenDocId).catch(e => {
+                // The server refuses this stored docId, so let a working document replace it
+                if (usesStoredId && [401, 403].includes(e.status)) {
+                    dropStoredId(tokenDocId);
+                    e.message += `. ${OPEN_PDF_HINT}`;
+                }
+                throw e;
+            });
+            if (!token) {
+                if (usesStoredId) dropStoredId(tokenDocId);
+                const hint = usesStoredId
+                    ? OPEN_PDF_HINT
+                    : "Reload the page and try again.";
+                alert(`Download failed: no access token. ${hint}`);
+                return;
+            }
+
+            const cdnUrl = name =>
+                `https://cdn.studydrive.net/d/prod/documents/${doc.id}/original/${name}?token=${encodeURIComponent(token)}`;
+            let fileResponse = await fetch(cdnUrl(doc.encodedName));
+            // The token was just issued, so a refusal concerns this file, not the stored docId.
+            // S3-like CDNs answer 403 for missing objects too.
+            const isMissing = response => [403, 404].includes(response.status);
+            let usedAlternative = false;
+            const altEncoded = doc.altName && encodeURIComponent(doc.altName);
+            if (isMissing(fileResponse) && altEncoded && altEncoded !== doc.encodedName) {
+                fileResponse = await fetch(cdnUrl(altEncoded));
+                usedAlternative = true;
+            }
+            if (isMissing(fileResponse)) {
+                await offerPreview(doc);
+                return;
+            }
+            if (!fileResponse.ok) {
+                alert(`Download failed (HTTP ${fileResponse.status}).`);
+                return;
+            }
+            const blob = await fileResponse.blob();
+            // The name that was found on the CDN knows the real file type best
+            const nameExt = usedAlternative ? doc.altExt ?? doc.titleExt : doc.titleExt ?? doc.altExt;
+            saveBlob(blob, `${doc.titleBase}.${nameExt ?? extFromBlob(blob) ?? "pdf"}`);
+            // The capture is only a fallback for a missing original, so it is no longer needed.
+            // It is kept after a preview download, so a second click offers the same file.
+            if (capturedPath === doc.path) capturedPreview = null;
+        } catch (e) {
+            console.error(e);
+            alert(`Download failed: ${e.message}`);
+        } finally {
+            setLoading(button, false);
+        }
+    });
 }
 
 async function offerPreview(doc) {
