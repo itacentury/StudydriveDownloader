@@ -302,13 +302,14 @@ async function downloadDocument(button) {
     try {
         chrome.storage.local.get(["docId"], async items => {
             try {
-                // Studydrive may have navigated to another document since the last initialize(),
-                // and may navigate again while this download runs, so use only doc from here on
-                const doc = await initialize();
-                if (doc.id === null) {
+                // Studydrive may have navigated away from the document since the click
+                if (!isDocPage()) {
                     alert("Open a document to download it.");
                     return;
                 }
+                // Studydrive may have navigated to another document since the last initialize(),
+                // and may navigate again while this download runs, so use only doc from here on
+                const doc = await initialize();
                 // A stored docId may belong to a deleted document, so prefer the current one
                 const tokenDocId = hasTokenPreview(doc.info) ? doc.id : items.docId;
                 const usesStoredId = !hasTokenPreview(doc.info);
