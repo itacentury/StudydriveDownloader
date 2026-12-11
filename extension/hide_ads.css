@@ -2,8 +2,9 @@
     display: none !important;
 }
 
-/* Also hide the wrapper around the ad slot, so no empty gap stays in the feed */
-div:has(> .feed-placement) {
+/* Also hide the wrapper around the ad slot, so no empty gap stays in the feed. Only when the ad
+   is its only child: if the wrapper goes away, a markup change leaves a gap, not a hidden feed */
+div:has(> .feed-placement:only-child) {
     display: none !important;
 }
 
@@ -12,8 +13,9 @@ div:has(> .feed-placement) {
     display: none !important;
 }
 
-/* Separate rule: also hide the wrapper with the "Gesponsert" bar below the slot */
-div:has(> [id^="gam-slot-"]) {
+/* Separate rule: also hide the wrapper with the "Gesponsert" bar below the slot. At most two
+   children, so a markup change cannot hide a container with real content */
+div:has(> [id^="gam-slot-"]):not(:has(> :nth-child(3))) {
     display: none !important;
 }
 
@@ -27,8 +29,9 @@ div:has(> .bg-gradient-light-blue-400 .logo-studydrive-premium) {
     display: none !important;
 }
 
-/* Separate rule: also hide the section wrapper with its "Premium" heading */
-div:has(> [data-testid="sidebar-premium-btn"]) {
+/* Separate rule: also hide the section wrapper with its "Premium" heading. At most two
+   children, so a markup change cannot hide the rest of the sidebar */
+div:has(> [data-testid="sidebar-premium-btn"]):not(:has(> :nth-child(3))) {
     display: none !important;
 }
 
