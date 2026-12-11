@@ -53,6 +53,8 @@ Check the Python tooling with `uv run ruff format --check && uv run ruff check &
 4. Upload the zip in the [Firefox Add-on Developer Hub](https://addons.mozilla.org/developers/) as a new version of Studydrive Enhancer and choose **On this site**. After Mozilla's review the version is published in the store, and installed copies update through addons.mozilla.org.
 5. Optionally publish a GitHub release for the tag: `gh release create v<version> --generate-notes`
 
+If Mozilla rejects the version in review, do not re-upload it: AMO refuses a version number it has seen. Fix the issue, bump `version` again and start over at step 1 with a new tag.
+
 ## Credits
 
 - The download feature is based on the extension by equirinya ([source](https://chrome-stats.com/d/ohkccfdaajijclbgagenjjejkffbmkmo)), extracted from its `.crx` file.
