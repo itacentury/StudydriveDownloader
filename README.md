@@ -21,7 +21,7 @@ Install it from [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/st
 
 Requires Firefox 140 or newer (Firefox for Android 142 or newer).
 
-If the extension stops working, for example after an update, open `about:addons`, choose Studydrive Enhancer, open the **Permissions and data** tab and turn on every `studydrive.net` entry under **Optional**. On Firefox for Android, open the menu, choose **Add-ons** → Studydrive Enhancer → **Permissions** and turn on every `studydrive.net` entry there. Firefox lets you revoke them, and without them the extension does not run on Studydrive.
+If the extension stops working, for example after an update, open `about:addons`, choose Studydrive Enhancer, open the **Permissions and data** tab and turn on every `studydrive.net` entry under **Optional**. On Firefox for Android, open the menu, choose **Extensions** → **Manage extensions** → Studydrive Enhancer → **Permissions** and turn on every `studydrive.net` entry there. Firefox lets you revoke them, and without them the extension does not run on Studydrive.
 
 ### Chrome
 
