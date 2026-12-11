@@ -354,6 +354,9 @@ async function downloadDocument(button) {
                 // The name that was found on the CDN knows the real file type best
                 const nameExt = usedAlternative ? doc.altExt ?? doc.titleExt : doc.titleExt ?? doc.altExt;
                 saveBlob(blob, `${doc.titleBase}.${nameExt ?? extFromBlob(blob) ?? "pdf"}`);
+                // The capture is only a fallback for a missing original, so it is no longer needed.
+                // It is kept after a preview download, so a second click offers the same file.
+                if (capturedPath === doc.path) capturedPreview = null;
             } catch (e) {
                 console.error(e);
                 alert(`Download failed: ${e.message}`);
