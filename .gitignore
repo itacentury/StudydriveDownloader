@@ -1,5 +1,6 @@
 *.zip
 *.zip.tmp
+*.xpi
 .venv/
 .mypy_cache/
 .ruff_cache/
