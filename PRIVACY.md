@@ -15,6 +15,12 @@ download token for documents whose own page does not provide one: in that case i
 `www.studydrive.net`, without your Studydrive cookies. It is removed when you uninstall the
 extension.
 
+## Page content
+
+To offer the document shown on a Studydrive page as a download, the extension reads it in your
+browser: the PDF that Studydrive's viewer loads and the document title. This content is only held
+in memory; the extension never stores or sends it.
+
 ## Network requests
 
 When you open a Studydrive document, the extension requests that document's details from
