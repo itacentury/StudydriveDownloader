@@ -45,9 +45,11 @@ Building the zip requires a git checkout: a "Download ZIP" of the source from Gi
 
 Check the Python tooling with `uv run ruff format --check && uv run ruff check && uv run mypy`.
 
-The icons in `extension/icons/` are rendered from `docs/icon.svg` with ImageMagick:
-`magick -background none -density 384 docs/icon.svg -resize 96x96 PNG32:extension/icons/icon96.png`
-(and the same with `48x48` for `icon48.png`).
+The icons in `extension/icons/` are rendered with ImageMagick, one for each size listed under
+`icons` in `manifest.json`:
+`magick -background none -density 384 docs/icon.svg -resize 96x96 PNG32:extension/icons/icon96.png`.
+16 and 32 px are rendered from `docs/icon-small.svg` instead, whose thicker arrow stays legible at
+that size; 128 px uses `-density 512`.
 
 ## Releasing
 
