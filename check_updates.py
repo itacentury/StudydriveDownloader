@@ -4,6 +4,7 @@
 import argparse
 import http.client
 import json
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -33,6 +34,24 @@ def missing_asset(url: str) -> str | None:
     # Nor are protocol errors from a broken server or proxy
     except http.client.HTTPException as error:
         return f"{type(error).__name__}: {error}" if str(error) else type(error).__name__
+
+
+def parse_version(text: object) -> tuple[int, ...] | None:
+    """Return the numeric parts of a version like 140.0, or None if text is not one."""
+    if not isinstance(text, str) or not re.fullmatch(r"\d+(\.\d+)*", text):
+        return None
+    return tuple(int(part) for part in text.split("."))
+
+
+def entry_min_version(entry: dict[str, object]) -> object:
+    """Return the gecko strict_min_version of an update entry, or None if it has none."""
+    settings: object = entry.get("browser_specific_settings")
+    if not isinstance(settings, dict):
+        return None
+    gecko: object = settings.get("gecko")
+    if not isinstance(gecko, dict):
+        return None
+    return gecko.get("strict_min_version")
 
 
 def update_entries(updates: object, addon_id: str) -> tuple[list[object], str | None]:
@@ -68,6 +87,10 @@ def main() -> None:
         (ROOT / "extension" / "manifest.json").read_text(encoding="utf-8")
     )
     addon_id: str = manifest["browser_specific_settings"]["gecko"]["id"]
+    manifest_min: str = manifest["browser_specific_settings"]["gecko"]["strict_min_version"]
+    manifest_min_parts: tuple[int, ...] | None = parse_version(manifest_min)
+    if manifest_min_parts is None:
+        sys.exit(f"the manifest's strict_min_version is not a version: {manifest_min!r}")
 
     errors: list[str] = []
     entries: list[object]
@@ -89,6 +112,19 @@ def main() -> None:
         if version in seen:
             errors.append(f"version {version} is listed twice")
         seen.add(version)
+        # Without it Firefox offers the release to versions that cannot install it. An older
+        # release may keep a lower minimum than the current manifest, so equality is not required.
+        min_version: object = entry_min_version(entry)
+        min_parts: tuple[int, ...] | None = parse_version(min_version)
+        if min_parts is None:
+            errors.append(
+                f"strict_min_version of {version} must be a version like {manifest_min}, "
+                f"found {min_version!r}"
+            )
+        elif min_parts > manifest_min_parts:
+            errors.append(
+                f"strict_min_version of {version} must not exceed the manifest's {manifest_min}"
+            )
         expected: str = f"{RELEASE_URL}/v{version}/studydrive-enhancer-{version}.xpi"
         if entry.get("update_link") != expected:
             errors.append(f"update_link of {version} must be {expected}")
