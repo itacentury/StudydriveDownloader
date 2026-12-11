@@ -15,6 +15,9 @@ on:
       - check_updates.py
       - .github/workflows/check-updates.yml
 
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
