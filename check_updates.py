@@ -38,6 +38,24 @@ def missing_asset(url: str) -> str | None:
         return f"{type(error).__name__}: {error}" if str(error) else type(error).__name__
 
 
+def update_entries(updates: object, addon_id: str) -> tuple[list[object], str | None]:
+    """Return the update entries of addon_id, or why updates.json does not have the right shape."""
+    if not isinstance(updates, dict):
+        return [], "the top level must be an object"
+    addons: object = updates.get("addons", {})
+    if not isinstance(addons, dict):
+        return [], "addons must be an object"
+    if list(addons) != [addon_id]:
+        return [], f"addons must contain exactly {addon_id}, found {list(addons)}"
+    addon: object = addons[addon_id]
+    if not isinstance(addon, dict):
+        return [], f"addons.{addon_id} must be an object"
+    entries: object = addon.get("updates", [])
+    if not isinstance(entries, list):
+        return [], f"addons.{addon_id}.updates must be a list"
+    return entries, None
+
+
 def main() -> None:
     parser: argparse.ArgumentParser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -48,20 +66,25 @@ def main() -> None:
     args: argparse.Namespace = parser.parse_args()
 
     # A syntax error would stop updates silently, so json.loads failing is the main check
-    updates: dict[str, Any] = json.loads((ROOT / "updates.json").read_text(encoding="utf-8"))
+    updates: object = json.loads((ROOT / "updates.json").read_text(encoding="utf-8"))
     manifest: dict[str, Any] = json.loads(
         (ROOT / "extension" / "manifest.json").read_text(encoding="utf-8")
     )
     addon_id: str = manifest["browser_specific_settings"]["gecko"]["id"]
 
     errors: list[str] = []
-    addons: dict[str, Any] = updates.get("addons", {})
-    if list(addons) != [addon_id]:
-        errors.append(f"addons must contain exactly {addon_id}, found {list(addons)}")
+    entries: list[object]
+    shape_error: str | None
+    entries, shape_error = update_entries(updates, addon_id)
+    if shape_error is not None:
+        errors.append(shape_error)
 
     # The manifest version is not required here: updates.json gets it only after the release
     seen: set[str] = set()
-    for entry in addons.get(addon_id, {}).get("updates", []):
+    for entry in entries:
+        if not isinstance(entry, dict):
+            errors.append(f"entry must be an object: {entry!r}")
+            continue
         version: object = entry.get("version")
         if not isinstance(version, str) or not version:
             errors.append(f"entry without a version: {entry}")
