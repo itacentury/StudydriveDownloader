@@ -327,8 +327,9 @@ async function downloadDocument(button) {
                 // S3-like CDNs answer 403 for missing objects too.
                 const isMissing = response => [403, 404].includes(response.status);
                 let usedAlternative = false;
-                if (isMissing(fileResponse) && doc.altName) {
-                    fileResponse = await fetch(cdnUrl(encodeURIComponent(doc.altName)));
+                const altEncoded = doc.altName && encodeURIComponent(doc.altName);
+                if (isMissing(fileResponse) && altEncoded && altEncoded !== doc.encodedName) {
+                    fileResponse = await fetch(cdnUrl(altEncoded));
                     usedAlternative = true;
                 }
                 if (isMissing(fileResponse)) {
