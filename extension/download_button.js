@@ -126,6 +126,9 @@ function belongsToOtherDoc(button) {
 
 // Loads the document early: that also stores a token docId for documents without one
 function prepareButton(button) {
+    // An orphaned script's observer keeps firing, and its failing initialize() would refetch the
+    // document on every re-render
+    if (!chrome.runtime?.id) return;
     if (!button.isConnected || !isDocPage() || belongsToOtherDoc(button)) return;
     setLoading(button, true);
     const start = () => initialize().catch(console.error).finally(() => setLoading(button, false));
