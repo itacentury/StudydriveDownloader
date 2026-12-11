@@ -70,11 +70,16 @@ for (const el of document.querySelectorAll(BUTTON_SELECTOR)) prepareButton(el);
 observe();
 
 function onClick(event) {
-    // In Chrome an orphaned script keeps its listener after an extension update. Its extension
-    // APIs are gone, so it leaves the click to the new instance instead of swallowing it.
-    if (!chrome.runtime?.id) return;
     const button = event.target.closest?.(BUTTON_SELECTOR);
     if (!button || !isDocPage() || belongsToOtherDoc(button)) return;
+    // In Chrome an orphaned script keeps its listener after an extension update or reload, and
+    // no new instance is injected into open tabs. Firefox unloads the old script completely.
+    if (!chrome.runtime?.id) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        alert("The extension was updated. Reload the page and try again.");
+        return;
+    }
     event.preventDefault();
     event.stopImmediatePropagation();
     downloadDocument(button);
