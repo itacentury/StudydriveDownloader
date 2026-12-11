@@ -47,7 +47,7 @@ Check the Python tooling with `uv run ruff format --check && uv run ruff check &
 
 The icons in `extension/icons/` are rendered with ImageMagick, one for each size listed under
 `icons` in `manifest.json`:
-`magick -background none -density 384 docs/icon.svg -resize 96x96 PNG32:extension/icons/icon96.png`.
+`magick -background none -density 384 docs/icon.svg -resize 96x96 -strip PNG32:extension/icons/icon96.png`.
 16 and 32 px are rendered from `docs/icon-small.svg` instead, whose thicker arrow stays legible at
 that size; 128 px uses `-density 512`.
 
