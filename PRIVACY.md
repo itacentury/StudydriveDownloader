@@ -9,16 +9,16 @@ developer. It has no analytics, no tracking and no server of its own.
 
 ## Data stored on your device
 
-The extension keeps a single Studydrive document id in the browser's local extension storage. It
-is used to download documents that offer no preview of their own. When needed, it is sent to
+The extension keeps a single Studydrive document id in the browser's local extension storage: the
+id of the last document you opened whose page provides a download token. It is used to download documents that offer no preview of their own. When needed, it is sent to
 `www.studydrive.net`, without your Studydrive cookies, to get a download token. It is removed when
 you uninstall the extension.
 
 ## Network requests
 
-The extension only sends requests to Studydrive (`www.studydrive.net` and `cdn.studydrive.net`)
-to download the document you choose. Requests for document details are sent without your
-Studydrive cookies.
+When you open a Studydrive document, the extension requests that document's details from
+`www.studydrive.net`, without your Studydrive cookies. It downloads files from
+`cdn.studydrive.net` only when you click Download. It sends no requests anywhere else.
 
 ## Contact
 
