@@ -72,10 +72,11 @@ function onClick(event) {
     if (!button || !isDocPage() || belongsToOtherDoc(button)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    // In Chrome an orphaned script keeps its listener after an extension update or reload, and
-    // no new instance is injected into open tabs. Firefox unloads the old script completely.
+    // In Chrome an orphaned script keeps its listener after the extension is updated, reloaded or
+    // disabled, so it swallows the click until the page is reloaded, and no new instance is
+    // injected into open tabs. Firefox unloads the old script completely.
     if (!chrome.runtime?.id) {
-        alert("The extension was updated. Reload the page and try again.");
+        alert("The extension was updated or disabled. Reload the page and try again.");
         return;
     }
     downloadDocument(button);
