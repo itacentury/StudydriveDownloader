@@ -52,6 +52,11 @@ Check the Python tooling with `uv run ruff format --check && uv run ruff check &
 4. Upload the zip in the [Firefox Add-on Developer Hub](https://addons.mozilla.org/developers/) as a self-distributed ("On your own") version, download the signed `.xpi` and rename it to `studydrive-enhancer-<version>.xpi`.
 5. Publish the GitHub release for the tag with the signed `.xpi` attached, so that the [latest release](https://github.com/itacentury/StudydriveDownloader/releases/latest) link points to it: `gh release create v<version> studydrive-enhancer-<version>.xpi --generate-notes`
 6. Only after the GitHub release is published, add the version to `updates.json` on `main`, with the release asset's download URL as `update_link`. Never merge it together with the version bump: installed copies check this file through `update_url` in the manifest and update themselves, so every change on `main` goes live immediately, and a link to a missing asset makes their update check fail without notice. Check it with `uv run check_updates.py --online` before pushing; CI runs the same check.
+   Give each new entry the manifest's Firefox minimum as `strict_min_version`, so Firefox does not offer the release to a version that cannot install it:
+   ```json
+   { "version": "<version>", "update_link": "…",
+     "browser_specific_settings": { "gecko": { "strict_min_version": "140.0" } } }
+   ```
 
 ## Credits
 
