@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+    <!-- The gradient and hexagon are duplicated in icon-small.svg: change both files together
+         and re-render every icon size (see README). -->
+    <defs>
+        <linearGradient id="hexagon-fill" gradientUnits="userSpaceOnUse" x1="24" y1="8" x2="72" y2="88">
+            <stop offset="0" stop-color="#6fb6d3"/>
+            <stop offset="1" stop-color="#3e88a3"/>
+        </linearGradient>
+    </defs>
+    <path d="M48 10 L80.91 29 L80.91 67 L48 86 L15.09 67 L15.09 29 Z"
+          fill="url(#hexagon-fill)" stroke="url(#hexagon-fill)" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M48 30 V63 M33 48 L48 63 L63 48"
+          fill="none" stroke="#f4f7fb" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

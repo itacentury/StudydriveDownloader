@@ -45,6 +45,16 @@ Building the zip requires a git checkout: a "Download ZIP" of the source from Gi
 
 Check the Python tooling with `uv run ruff format --check && uv run ruff check && uv run mypy`.
 
+The icons in `extension/icons/` are rendered with ImageMagick 7 (`magick`), one for each size listed under `icons` in `manifest.json`. The `RSVG:` prefix requires an ImageMagick built with librsvg (`magick -list format | grep RSVG`); its internal SVG renderer and other delegates produce different pixels. 16 and 32 px are rendered from `docs/icon-small.svg`, whose thicker arrow stays legible at that size. Both SVGs share the gradient and the hexagon, so a change to either has to be made in both files and followed by re-rendering every size. Only the 128 px icon is padded: Chrome expects 96 px of artwork centred on its 128 px canvas, while the smaller sizes fill their canvas like other add-on icons:
+
+```bash
+magick -background none -density 384 RSVG:docs/icon-small.svg -resize 16x16 -strip PNG32:extension/icons/icon16.png
+magick -background none -density 384 RSVG:docs/icon-small.svg -resize 32x32 -strip PNG32:extension/icons/icon32.png
+magick -background none -density 384 RSVG:docs/icon.svg -resize 48x48 -strip PNG32:extension/icons/icon48.png
+magick -background none -density 384 RSVG:docs/icon.svg -resize 96x96 -strip PNG32:extension/icons/icon96.png
+magick -background none -density 384 RSVG:docs/icon.svg -resize 96x96 -gravity center -extent 128x128 -strip PNG32:extension/icons/icon128.png
+```
+
 ## Releasing
 
 1. Bump `version` in `extension/manifest.json` and merge the changes into `main`.
