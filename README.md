@@ -61,10 +61,10 @@ magick -background none -density 384 RSVG:docs/icon.svg -resize 96x96 -gravity c
 2. Tag the release on the up-to-date `main` branch: `git tag v<version>` and `git push origin v<version>`
 3. Check out the tag with `git checkout v<version>` and build the zip with `uv run build_release.py`. The script packs the working tree and refuses to run while `extension/` has uncommitted changes or `HEAD` is not tagged `v<version>`. Builds of the same tag are reproducible: byte-identical with the same Python and zlib version.
 4. Upload the zip in the [Firefox Add-on Developer Hub](https://addons.mozilla.org/developers/) as a new version of Studydrive Enhancer and choose **On this site**. After Mozilla's review the version is published in the store, and installed copies update through addons.mozilla.org.
-5. Optionally publish a GitHub release for the tag: `gh release create v<version> --generate-notes`
-6. Upload the same zip as a new version in the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole). Use [`PRIVACY.md`](PRIVACY.md) as the privacy policy of the listing.
+5. Upload the same zip as a new version of Studydrive Enhancer in the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole). The first upload creates a new item instead: fill in its store listing, the **Privacy practices** tab (permission justifications and data usage, consistent with the privacy policy) and the privacy policy URL `https://github.com/itacentury/StudydriveDownloader/blob/main/PRIVACY.md`.
+6. Optionally publish a GitHub release for the tag: `gh release create v<version> --generate-notes`
 
-If Mozilla rejects the version in review, do not re-upload it: AMO refuses a version number it has seen. Fix the issue, bump `version` again and start over at step 1 with a new tag.
+If Mozilla or the Chrome Web Store rejects the version in review, do not re-upload it: AMO refuses a version number it has seen, and the Chrome Web Store needs a version above the published one. Fix the issue, bump `version` again and start over at step 1 with a new tag.
 
 ## Credits
 
