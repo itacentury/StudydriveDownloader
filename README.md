@@ -17,7 +17,7 @@ Browser extension that makes Studydrive usable again: it brings back the downloa
 
 ### Firefox
 
-Install it from [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/bc59465cf7604476bb11/). Firefox updates it automatically.
+Install it from [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/studydrive-enhancer/). Firefox updates it automatically.
 
 Requires Firefox 140 or newer (Firefox for Android 142 or newer).
 
