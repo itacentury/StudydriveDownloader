@@ -46,8 +46,10 @@ a result started for one path must never be applied to another.
   `XMLHttpRequest.prototype.open` to copy the PDF that Studydrive's own viewer loads from
   `/file-preview`, and posts it with `window.postMessage`
   (`source: "studydrive-enhancer-preview"`, plus the page path).
-- **`download_button.js`** runs in the isolated world. A `MutationObserver` replaces every button
-  matching `[data-specific-auth-trigger="download"]` with a clone that downloads through the API.
+- **`download_button.js`** runs in the isolated world. A capture-phase click listener on `window`
+  intercepts clicks on buttons matching `[data-specific-auth-trigger="download"]` and downloads
+  through the API; a `MutationObserver` only adds the spinner and loads the document early. Never
+  replace or move those buttons: Studydrive's framework still owns them.
   When the original file is not available, it falls back to the captured preview PDF. Because any
   page script can post the same message, the receiver re-checks it (sender is `window`, path
   matches, PDF magic bytes, first capture per path wins). Keep those checks. The two worlds cannot

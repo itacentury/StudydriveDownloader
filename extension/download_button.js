@@ -1,6 +1,6 @@
 const MUT_SELECTOR = '[data-specific-auth-trigger="download"]';
-// After an extension update Firefox unloads the old script, whose clones then stay dead, and injects
-// a new one into the open tab. The new instance replaces those clones once, at startup.
+// Versions before 1.5 replaced the button with a clone. After an extension update such clones stay
+// in open tabs without a listener, so the click listener below handles them too.
 // Known limit: clones made before this marker existed (1.3.1) still need a page reload.
 const STALE_CLONE = "[data-sde-clone]";
 const BUTTON_SELECTOR = `${MUT_SELECTOR}, ${STALE_CLONE}`;
@@ -52,23 +52,35 @@ function startsWithPdf(bytes) {
     return String.fromCharCode(...new Uint8Array(bytes, 0, 4)) === "%PDF";
 }
 
+// The button stays Studydrive's own: replacing a node its framework manages leaves stale or
+// duplicate buttons after client-side navigation. The capture phase runs before its handlers.
+window.addEventListener("click", onClick, true);
+
 const mo = new MutationObserver(onMutation);
-// In case the content script was injected after the page is partially loaded. Stale clones are
-// taken over only here: a predecessor that is still alive (e.g. a second copy loaded unpacked)
-// would otherwise take them back on every mutation, and the two would swap buttons endlessly.
-for (const el of document.querySelectorAll(BUTTON_SELECTOR)) replaceButton(el);
+// In case the content script was injected after the page is partially loaded
+for (const el of document.querySelectorAll(BUTTON_SELECTOR)) prepareButton(el);
 observe();
 
-// Keeps observing, so a button re-rendered by Studydrive is replaced again.
-// The clones lose the trigger attribute, so they never match.
+function onClick(event) {
+    // In Chrome an orphaned script keeps its listener after an extension update. Its extension
+    // APIs are gone, so it leaves the click to the new instance instead of swallowing it.
+    if (!chrome.runtime?.id) return;
+    const button = event.target.closest?.(BUTTON_SELECTOR);
+    if (!button || !isDocPage() || belongsToOtherDoc(button)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    downloadDocument(button);
+}
+
+// Keeps observing, so a button re-rendered by Studydrive gets its spinner again
 function onMutation(mutations) {
     for (const { addedNodes } of mutations) {
         for (const n of addedNodes) {
             if (n.tagName) {
                 if (n.matches(MUT_SELECTOR)) {
-                    replaceButton(n);
+                    prepareButton(n);
                 } else if (n.firstElementChild && n.querySelector(MUT_SELECTOR)) {
-                    for (const el of n.querySelectorAll(MUT_SELECTOR)) replaceButton(el);
+                    for (const el of n.querySelectorAll(MUT_SELECTOR)) prepareButton(el);
                 }
             }
         }
@@ -102,22 +114,11 @@ function belongsToOtherDoc(button) {
     return id !== null && id !== docIdOf(location.pathname);
 }
 
-function replaceButton(downloadButton) {
-    if (!downloadButton.isConnected || !isDocPage() || belongsToOtherDoc(downloadButton)) return;
-    const clone = downloadButton.cloneNode(true);
-    clone.removeAttribute("data-specific-auth-trigger");
-    clone.dataset.sdeClone = "";
-    downloadButton.parentNode.replaceChild(clone, downloadButton);
-
-    // A stale clone brings its spinner along
-    if (!clone.querySelector(".download-spinner")) {
-        const spinner = document.createElement("div");
-        spinner.className = "download-spinner";
-        clone.appendChild(spinner);
-    }
-    clone.addEventListener("click", () => downloadDocument(clone));
-    setLoading(clone, true);
-    const start = () => initialize().catch(console.error).finally(() => setLoading(clone, false));
+// Loads the document early: that also stores a token docId for documents without one
+function prepareButton(button) {
+    if (!button.isConnected || !isDocPage() || belongsToOtherDoc(button)) return;
+    setLoading(button, true);
+    const start = () => initialize().catch(console.error).finally(() => setLoading(button, false));
     if (document.readyState !== "loading") {
         start();
     } else {
@@ -193,8 +194,18 @@ function getExtension(name) {
 }
 
 function setLoading(button, loading) {
-    button.querySelector(".download-spinner").style.display = loading ? "block" : "none";
+    ensureSpinner(button).style.display = loading ? "block" : "none";
     button.disabled = loading;
+}
+
+// Studydrive may re-render the button's content and drop the spinner; a stale clone brings its own
+function ensureSpinner(button) {
+    const existing = button.querySelector(".download-spinner");
+    if (existing) return existing;
+    const spinner = document.createElement("div");
+    spinner.className = "download-spinner";
+    button.appendChild(spinner);
+    return spinner;
 }
 
 async function getDocInfo(docId) {
@@ -265,8 +276,7 @@ async function downloadDocument(button) {
     if (button.disabled) return;
     setLoading(button, true);
 
-    // In Chrome an orphaned script keeps running after an extension update, but its extension
-    // APIs throw; Firefox unloads it instead, and a new instance replaces its clones
+    // A click can still reach a script that is orphaned in between, whose extension APIs throw
     try {
         chrome.storage.local.get(["docId"], async items => {
             try {
