@@ -29,21 +29,29 @@ let initPath = null;
 let capturedPreview = null;
 // Studydrive may switch documents without reloading, so a capture is only valid for its page
 let capturedPath = null;
+// Set when different PDFs arrived for capturedPath, so nobody can tell which one is the document
+let captureConflict = false;
 
 window.addEventListener("message", event => {
     if (event.source !== window || event.data?.source !== "studydrive-enhancer-preview") return;
     if (event.data.path !== location.pathname) return;
     // Any page script can post this message, and the preview URL does not contain the document id.
-    // So only accept PDFs and keep the first one: the viewer loads it early, later posts may be
-    // spoofed or belong to other previews on the page.
-    // Known limit: a third-party script in the top frame (ads, analytics) that posts a PDF before
-    // the viewer's capture arrives still wins. A nonce from preview_capture.js would prevent that,
-    // but browsers don't guarantee that the MAIN and isolated scripts are injected in a fixed order.
+    // So only accept PDFs, and give up on the capture once a PDF of another size arrives: it may
+    // be spoofed or belong to another preview on the page, e.g. a related document. The download
+    // then falls back to the API's preview. The viewer loading the same PDF again is fine.
+    // Known limit: a foreign PDF still wins if the viewer's own capture never arrives. A nonce from
+    // preview_capture.js would prevent spoofing, but browsers don't guarantee that the MAIN and
+    // isolated scripts are injected in a fixed order.
     const bytes = event.data.bytes;
     if (!startsWithPdf(bytes)) return;
-    if (capturedPath === location.pathname && capturedPreview) return;
-    capturedPreview = bytes;
-    capturedPath = location.pathname;
+    if (capturedPath !== location.pathname) {
+        capturedPath = location.pathname;
+        capturedPreview = bytes;
+        captureConflict = false;
+        return;
+    }
+    if (capturedPreview && capturedPreview.byteLength !== bytes.byteLength) captureConflict = true;
+    capturedPreview ??= bytes;
 });
 
 // Also in preview_capture.js; the files run in different worlds and cannot share code
@@ -350,7 +358,7 @@ async function downloadDocument(button) {
 
 async function offerPreview(doc) {
     const notAvailable = "The original file of this document is not available or access was refused.";
-    const preview = capturedPath === doc.path ? capturedPreview : null;
+    const preview = capturedPath === doc.path && !captureConflict ? capturedPreview : null;
     if (preview) {
         if (!confirm(`${notAvailable}\n\nDownload the PDF loaded by the document viewer instead? It may contain only some of the pages.`)) return;
         saveBlob(new Blob([preview], { type: "application/pdf" }), `${doc.titleBase} (preview).pdf`);
