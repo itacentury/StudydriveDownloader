@@ -43,6 +43,36 @@ def parse_version(text: object) -> tuple[int, ...] | None:
     return tuple(int(part) for part in text.split("."))
 
 
+def padded(parts: tuple[int, ...], length: int) -> tuple[int, ...]:
+    """Return parts padded with zeros to length, so 140.0.0 compares equal to 140.0."""
+    return parts + (0,) * (length - len(parts))
+
+
+def min_version_error(
+    version: str, min_version: object, manifest_version: str, manifest_min: str
+) -> str | None:
+    """Return why the strict_min_version of an update entry is wrong, or None if it is fine."""
+    min_parts: tuple[int, ...] | None = parse_version(min_version)
+    manifest_min_parts: tuple[int, ...] | None = parse_version(manifest_min)
+    if min_parts is None or manifest_min_parts is None:
+        return (
+            f"strict_min_version of {version} must be a version like {manifest_min}, "
+            f"found {min_version!r}"
+        )
+    length: int = max(len(min_parts), len(manifest_min_parts))
+    entry_min: tuple[int, ...] = padded(min_parts, length)
+    required_min: tuple[int, ...] = padded(manifest_min_parts, length)
+    # A minimum that is too low makes Firefox offer the release to versions that cannot install
+    # it, and they retry on every update check. Only the entry of the manifest's own version can
+    # be held to its minimum: an older release may have required less, so the current manifest
+    # is only an upper bound for the others.
+    if version == manifest_version and entry_min < required_min:
+        return f"strict_min_version of {version} must be at least the manifest's {manifest_min}"
+    if entry_min > required_min:
+        return f"strict_min_version of {version} must not exceed the manifest's {manifest_min}"
+    return None
+
+
 def entry_min_version(entry: dict[str, object]) -> object:
     """Return the gecko strict_min_version of an update entry, or None if it has none."""
     settings: object = entry.get("browser_specific_settings")
@@ -112,19 +142,11 @@ def main() -> None:
         if version in seen:
             errors.append(f"version {version} is listed twice")
         seen.add(version)
-        # Without it Firefox offers the release to versions that cannot install it. An older
-        # release may keep a lower minimum than the current manifest, so equality is not required.
-        min_version: object = entry_min_version(entry)
-        min_parts: tuple[int, ...] | None = parse_version(min_version)
-        if min_parts is None:
-            errors.append(
-                f"strict_min_version of {version} must be a version like {manifest_min}, "
-                f"found {min_version!r}"
-            )
-        elif min_parts > manifest_min_parts:
-            errors.append(
-                f"strict_min_version of {version} must not exceed the manifest's {manifest_min}"
-            )
+        min_error: str | None = min_version_error(
+            version, entry_min_version(entry), manifest["version"], manifest_min
+        )
+        if min_error is not None:
+            errors.append(min_error)
         expected: str = f"{RELEASE_URL}/v{version}/studydrive-enhancer-{version}.xpi"
         if entry.get("update_link") != expected:
             errors.append(f"update_link of {version} must be {expected}")
