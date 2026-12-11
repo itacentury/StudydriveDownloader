@@ -1,0 +1,18 @@
+.download-spinner {
+    display: none;
+    flex-shrink: 0;
+    align-self: center;
+    width: 16px;
+    height: 16px;
+    margin: 0 0.75rem 0 0;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: download-spinner-spin 1s linear infinite;
+}
+
+@keyframes download-spinner-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

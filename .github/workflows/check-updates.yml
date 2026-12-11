@@ -1,0 +1,29 @@
+name: Check updates.json
+
+# Installed copies read updates.json from main, so every merge goes live immediately
+on:
+  push:
+    paths:
+      - updates.json
+      - extension/manifest.json
+      - check_updates.py
+      - .github/workflows/check-updates.yml
+  pull_request:
+    paths:
+      - updates.json
+      - extension/manifest.json
+      - check_updates.py
+      - .github/workflows/check-updates.yml
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - run: python check_updates.py --online
