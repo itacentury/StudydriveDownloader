@@ -66,7 +66,7 @@ magick -background none -density 384 RSVG:docs/icon.svg -resize 96x96 -gravity c
 5. Upload the same zip as a new version of Studydrive Enhancer in the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole). The first upload creates a new item instead: fill in its store listing, the **Privacy practices** tab (permission justifications and data usage; under data usage tick **Website content**, because the extension reads the viewer's PDF and the document title, and **Web history**, because it stores the id of a visited document and sends it to `www.studydrive.net`. Google requires data handled only on the device to be disclosed as well, so the privacy policy's "does not collect" does not mean that no box applies) and the privacy policy URL `https://github.com/itacentury/StudydriveDownloader/blob/main/PRIVACY.md`.
 6. Optionally publish a GitHub release for the tag: `gh release create v<version> --generate-notes`
 
-If Mozilla or the Chrome Web Store rejects the version in review, do not re-upload it: AMO refuses a version number it has seen, and the Chrome Web Store needs a version above the published one. Fix the issue, bump `version` again and start over at step 1 with a new tag.
+If Mozilla or the Chrome Web Store rejects the version in review, do not re-upload it: AMO refuses a version number it has seen, and both stores must get the same zip for each version. Fix the issue, bump `version` again and start over at step 1 with a new tag.
 
 ## Credits
 
