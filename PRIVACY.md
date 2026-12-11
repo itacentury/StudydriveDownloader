@@ -4,14 +4,15 @@ Studydrive Enhancer is an unofficial browser extension and is not affiliated wit
 
 ## Data collection
 
-The extension does not collect, transmit, sell or share any personal or usage data. It has no
-analytics, no tracking and no server of its own.
+The extension does not collect, sell or share any personal or usage data, and sends none to its
+developer. It has no analytics, no tracking and no server of its own.
 
 ## Data stored on your device
 
 The extension keeps a single Studydrive document id in the browser's local extension storage. It
-is used to download documents that offer no preview of their own. It never leaves your device and
-is removed when you uninstall the extension.
+is used to download documents that offer no preview of their own. When needed, it is sent to
+`www.studydrive.net`, without your Studydrive cookies, to get a download token. It is removed when
+you uninstall the extension.
 
 ## Network requests
 
