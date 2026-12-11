@@ -22,6 +22,8 @@ let initPromise = null;
 let initPath = null;
 // PDF bytes loaded by Studydrive's viewer, sent by preview_capture.js
 let capturedPreview = null;
+// Kept after a download frees the bytes, so a later PDF of another size still counts as a conflict
+let capturedSize = null;
 // Studydrive may switch documents without reloading, so a capture is only valid for its page
 let capturedPath = null;
 // Set when different PDFs arrived for capturedPath, so nobody can tell which one is the document
@@ -42,10 +44,11 @@ window.addEventListener("message", event => {
     if (capturedPath !== location.pathname) {
         capturedPath = location.pathname;
         capturedPreview = bytes;
+        capturedSize = bytes.byteLength;
         captureConflict = false;
         return;
     }
-    if (capturedPreview && capturedPreview.byteLength !== bytes.byteLength) captureConflict = true;
+    if (capturedSize !== bytes.byteLength) captureConflict = true;
     capturedPreview ??= bytes;
 });
 
