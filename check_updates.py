@@ -68,7 +68,8 @@ def min_version_error(
     # A minimum that is too low makes Firefox offer the release to versions that cannot install
     # it, and they retry on every update check. Only the entry of the manifest's own version can
     # be held to its minimum: an older release may have required less, so the current manifest
-    # is only an upper bound for the others.
+    # is only an upper bound for the others. This assumes strict_min_version never decreases
+    # between releases.
     if version == manifest_version and entry_min < required_min:
         return f"strict_min_version of {version} must be at least the manifest's {manifest_min}"
     if entry_min > required_min:
