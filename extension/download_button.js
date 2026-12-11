@@ -236,7 +236,17 @@ async function getDocInfo(docId) {
 
 function hasTokenPreview(docJson) {
     const previewUrl = docJson?.data?.file_preview;
-    return typeof previewUrl === "string" && previewUrl.startsWith("https://cdn.studydrive.net") && previewUrl.includes("token");
+    return isCdnUrl(previewUrl) && previewUrl.includes("token");
+}
+
+// A prefix check would also accept hosts like cdn.studydrive.net.example
+function isCdnUrl(url) {
+    if (typeof url !== "string") return false;
+    try {
+        return new URL(url).origin === "https://cdn.studydrive.net";
+    } catch {
+        return false;
+    }
 }
 
 // The current document's token works, so it is the best fallback for documents without one
@@ -368,7 +378,7 @@ async function offerPreview(doc) {
     // The preview URL carries a token that may have expired since page load
     const info = await getDocInfo(doc.id).catch(() => null) ?? doc.info;
     const previewUrl = info?.data?.file_preview;
-    if (!previewUrl) {
+    if (!isCdnUrl(previewUrl)) {
         alert("This document cannot be downloaded: the original file is not available or access was refused.");
         return;
     }
