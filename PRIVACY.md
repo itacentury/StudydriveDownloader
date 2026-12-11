@@ -10,9 +10,10 @@ developer. It has no analytics, no tracking and no server of its own.
 ## Data stored on your device
 
 The extension keeps a single Studydrive document id in the browser's local extension storage: the
-id of the last document you opened whose page provides a download token. It is used to download documents that offer no preview of their own. When needed, it is sent to
-`www.studydrive.net`, without your Studydrive cookies, to get a download token. It is removed when
-you uninstall the extension.
+id of the last document you opened whose page provides a download token. It is used to get a
+download token for documents whose own page does not provide one: in that case it is sent to
+`www.studydrive.net`, without your Studydrive cookies. It is removed when you uninstall the
+extension.
 
 ## Network requests
 
