@@ -1,0 +1,29 @@
+name: Check manifest.json
+
+# Chrome users load main unpacked, so a broken manifest breaks their install right away
+on:
+  push:
+    paths:
+      - extension/manifest.json
+      - .github/workflows/manifest.yml
+  pull_request:
+    paths:
+      - extension/manifest.json
+      - .github/workflows/manifest.yml
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check that manifest.json parses
+        run: python3 -m json.tool extension/manifest.json > /dev/null
+      # AMO rejects listed versions whose manifest has update_url
+      - name: Check that update_url is not set
+        run: >-
+          python3 -c "import json, sys;
+          gecko = json.load(open('extension/manifest.json'))['browser_specific_settings']['gecko'];
+          sys.exit('update_url must not be set' if 'update_url' in gecko else 0)"
