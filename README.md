@@ -17,7 +17,7 @@ Browser extension that makes Studydrive usable again: it brings back the downloa
 
 ### Firefox
 
-Download the signed `.xpi` file from the [latest release](https://github.com/itacentury/StudydriveDownloader/releases/latest) and open it in Firefox. Firefox asks for confirmation; afterwards the extension is installed permanently.
+Install it from [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/bc59465cf7604476bb11/). Firefox updates it automatically.
 
 Requires Firefox 140 or newer (Firefox for Android 142 or newer).
 
@@ -50,17 +50,10 @@ Check the Python tooling with `uv run ruff format --check && uv run ruff check &
 1. Bump `version` in `extension/manifest.json` and merge the changes into `main`.
 2. Tag the release on the up-to-date `main` branch: `git tag v<version>` and `git push origin v<version>`
 3. Check out the tag with `git checkout v<version>` and build the zip with `uv run build_release.py`. The script packs the working tree and refuses to run while `extension/` has uncommitted changes or `HEAD` is not tagged `v<version>`. Builds of the same tag are reproducible: byte-identical with the same Python and zlib version.
-4. Upload the zip in the [Firefox Add-on Developer Hub](https://addons.mozilla.org/developers/) as a self-distributed ("On your own") version, download the signed `.xpi` and rename it to `studydrive-enhancer-<version>.xpi`.
-5. Publish the GitHub release for the tag with the signed `.xpi` attached, so that the [latest release](https://github.com/itacentury/StudydriveDownloader/releases/latest) link points to it: `gh release create v<version> studydrive-enhancer-<version>.xpi --generate-notes`
-6. Only after the GitHub release is published, add the version to `updates.json` on `main`, with the release asset's download URL as `update_link`. Never merge it together with the version bump: installed copies check this file through `update_url` in the manifest and update themselves, so every change on `main` goes live immediately, and a link to a missing asset makes their update check fail without notice. Check it with `uv run check_updates.py --online` before pushing; CI runs the same check.
-   Give each new entry the manifest's Firefox minimum as `strict_min_version`, so Firefox does not offer the release to a version that cannot install it:
-   ```json
-   { "version": "<version>", "update_link": "…",
-     "browser_specific_settings": { "gecko": { "strict_min_version": "140.0" } } }
-   ```
+4. Upload the zip in the [Firefox Add-on Developer Hub](https://addons.mozilla.org/developers/) as a new version of Studydrive Enhancer and choose **On this site**. After Mozilla's review the version is published in the store, and installed copies update through addons.mozilla.org.
+5. Optionally publish a GitHub release for the tag: `gh release create v<version> --generate-notes`
 
 ## Credits
 
 - The download feature is based on the extension by equirinya ([source](https://chrome-stats.com/d/ohkccfdaajijclbgagenjjejkffbmkmo)), extracted from its `.crx` file.
 - Capturing the viewer's preview PDF is adapted from phawdk's StudydriveDownload (formerly at `github.com/phawdk/studydrive-download`; the repository and account no longer exist).
-- The `.xpi` was signed by Mozilla for this fork.

@@ -23,7 +23,7 @@ Only the Python release tooling has a toolchain: `ruff` (line length 100, rule s
 - **Ternaries:** only when each of the true / `if` / else parts fits on one line; otherwise use a full `if`.
 - **Naming:** never abbreviate by deleting letters within a word; avoid ambiguous abbreviations.
 - **Docstrings:** minimal Sphinx-style for modules, classes, and functions.
-- The scripts are run standalone (`uv run <script>.py`, and CI calls `python check_updates.py` without installing anything), so they use the **standard library only**. A new script must be added to `[tool.mypy] files`.
+- The scripts are run standalone (`uv run <script>.py`), so they use the **standard library only**. A new script must be added to `[tool.mypy] files`.
 
 **JavaScript (extension)**
 
