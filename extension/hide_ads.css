@@ -39,3 +39,9 @@ div:has(> [data-testid="sidebar-premium-btn"]):not(:has(> :nth-child(3))) {
 .doc-fullscreen-spotlight {
     display: none !important;
 }
+
+/* The spotlight modal may still open and lock scrolling, although it is hidden above */
+html:has(.doc-fullscreen-spotlight),
+body:has(.doc-fullscreen-spotlight) {
+    overflow: auto !important;
+}
