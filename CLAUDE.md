@@ -52,8 +52,8 @@ a result started for one path must never be applied to another.
   replace or move those buttons: Studydrive's framework still owns them.
   When the original file is not available, it falls back to the captured preview PDF. Because any
   page script can post the same message, the receiver re-checks it (sender is `window`, path
-  matches, PDF magic bytes, first capture per path wins). Keep those checks. The two worlds cannot
-  share code, which is why `startsWithPdf()` exists in both files. Do not rely on the order in
+  matches, PDF magic bytes, a PDF of another size cancels the capture). Keep those checks. The two
+  worlds cannot share code, which is why `startsWithPdf()` exists in both files. Do not rely on the order in
   which the browser injects the two scripts.
 - **`hide_ads.css`** hides elements by Studydrive's own markup. When the site changes, these
   selectors silently stop matching.

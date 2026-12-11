@@ -1,9 +1,4 @@
 const MUT_SELECTOR = '[data-specific-auth-trigger="download"]';
-// Versions before 1.5 replaced the button with a clone. After an extension update such clones stay
-// in open tabs without a listener, so the click listener below handles them too.
-// Known limit: clones made before this marker existed (1.3.1) still need a page reload.
-const STALE_CLONE = "[data-sde-clone]";
-const BUTTON_SELECTOR = `${MUT_SELECTOR}, ${STALE_CLONE}`;
 const EXT_BY_MIME = {
     "application/pdf": "pdf",
     "image/png": "png",
@@ -66,11 +61,11 @@ window.addEventListener("click", onClick, true);
 
 const mo = new MutationObserver(onMutation);
 // In case the content script was injected after the page is partially loaded
-for (const el of document.querySelectorAll(BUTTON_SELECTOR)) prepareButton(el);
+for (const el of document.querySelectorAll(MUT_SELECTOR)) prepareButton(el);
 observe();
 
 function onClick(event) {
-    const button = event.target.closest?.(BUTTON_SELECTOR);
+    const button = event.target.closest?.(MUT_SELECTOR);
     if (!button || !isDocPage() || belongsToOtherDoc(button)) return;
     // In Chrome an orphaned script keeps its listener after an extension update or reload, and
     // no new instance is injected into open tabs. Firefox unloads the old script completely.
@@ -118,7 +113,7 @@ function docIdOf(path) {
 }
 
 // A button inside a card that links to another document, e.g. a related document, is not ours.
-// Known limit: a card that is clickable without an <a> still gets its button replaced, and that
+// Known limit: a card that is clickable without an <a> still gets its click intercepted, and its
 // button downloads the current page's document.
 function belongsToOtherDoc(button) {
     const href = button.closest("a[href]")?.href;
@@ -211,7 +206,7 @@ function setLoading(button, loading) {
     button.disabled = loading;
 }
 
-// Studydrive may re-render the button's content and drop the spinner; a stale clone brings its own
+// Studydrive may re-render the button's content and drop the spinner
 function ensureSpinner(button) {
     const existing = button.querySelector(".download-spinner");
     if (existing) return existing;
