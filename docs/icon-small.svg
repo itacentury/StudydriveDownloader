@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+    <!-- The gradient and hexagon are duplicated in icon.svg: change both files together
+         and re-render every icon size (see README). -->
     <defs>
         <linearGradient id="hexagon-fill" gradientUnits="userSpaceOnUse" x1="24" y1="8" x2="72" y2="88">
             <stop offset="0" stop-color="#6fb6d3"/>

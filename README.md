@@ -49,7 +49,8 @@ The icons in `extension/icons/` are rendered with ImageMagick 7 (`magick`), one 
 listed under `icons` in `manifest.json`. The `RSVG:` prefix requires an ImageMagick built with
 librsvg (`magick -list format | grep RSVG`); its internal SVG renderer and other delegates
 produce different pixels. 16 and 32 px are rendered from `docs/icon-small.svg`, whose thicker
-arrow stays legible at that size. Only the 128 px icon is padded: Chrome expects 96 px of artwork
+arrow stays legible at that size. Both SVGs share the gradient and the hexagon, so a change to
+either has to be made in both files and followed by re-rendering every size. Only the 128 px icon is padded: Chrome expects 96 px of artwork
 centred on its 128 px canvas, while the smaller sizes fill their canvas like other add-on icons:
 
 ```bash
