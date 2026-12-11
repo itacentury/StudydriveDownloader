@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Pack the extension folder into a zip for addons.mozilla.org or temporary loading."""
+"""Pack the extension folder into a zip for addons.mozilla.org, the Chrome Web Store or temporary
+loading."""
 
 import argparse
 import json

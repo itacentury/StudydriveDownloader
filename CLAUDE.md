@@ -65,4 +65,11 @@ The release steps live in the README (_Releasing_); do not duplicate them here. 
 - Firefox copies update through addons.mozilla.org. Never add `update_url` to the manifest: AMO
   rejects listed versions that have one.
 - Never change the gecko `id` in `manifest.json`: updates and the signature are tied to it.
-- Bump `version` in `manifest.json` for every upload; AMO refuses a version number it has seen.
+- Bump `version` in `manifest.json` for every upload; AMO refuses a version number it has seen,
+  and the Chrome Web Store needs a version above the published one.
+- Chrome copies will update through the Chrome Web Store once its listing is live; until then
+  Chrome users load `extension/` unpacked.
+- `PRIVACY.md` is the privacy policy linked from the Chrome Web Store listing. Keep it in step
+  with what the extension sends, stores and reads: a change to requests, storage or page access
+  needs a matching change there. The listing links it on `main`, so it can describe behavior
+  that is not released yet; update its "Last updated" date with every change.

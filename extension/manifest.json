@@ -24,7 +24,7 @@
     "content_scripts": [
         {
             "matches": [
-                "*://www.studydrive.net/*"
+                "https://www.studydrive.net/*"
             ],
             "js": [
                 "preview_capture.js"
@@ -34,7 +34,7 @@
         },
         {
             "matches": [
-                "*://www.studydrive.net/*"
+                "https://www.studydrive.net/*"
             ],
             "js": [
                 "download_button.js"
@@ -46,7 +46,7 @@
         },
         {
             "matches": [
-                "*://www.studydrive.net/*"
+                "https://www.studydrive.net/*"
             ],
             "css": [
                 "hide_ads.css"
@@ -58,6 +58,7 @@
         "storage"
     ],
     "host_permissions": [
-        "*://*.studydrive.net/*"
+        "https://www.studydrive.net/*",
+        "https://cdn.studydrive.net/*"
     ]
 }

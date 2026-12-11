@@ -21,6 +21,8 @@ Install it from [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/st
 
 Requires Firefox 140 or newer (Firefox for Android 142 or newer).
 
+If the extension stops working, for example after an update, open `about:addons`, choose Studydrive Enhancer, open the **Permissions and data** tab and turn on every `studydrive.net` entry under **Optional**. On Firefox for Android, open the menu, choose **Extensions** → **Manage extensions** → Studydrive Enhancer → **Permissions** and turn on every `studydrive.net` entry there. Firefox lets you revoke them, and without them the extension does not run on Studydrive.
+
 ### Chrome
 
 Requires Chrome 111 or newer.
@@ -61,9 +63,13 @@ magick -background none -density 384 RSVG:docs/icon.svg -resize 96x96 -gravity c
 2. Tag the release on the up-to-date `main` branch: `git tag v<version>` and `git push origin v<version>`
 3. Check out the tag with `git checkout v<version>` and build the zip with `uv run build_release.py`. The script packs the working tree and refuses to run while `extension/` has uncommitted changes or `HEAD` is not tagged `v<version>`. Builds of the same tag are reproducible: byte-identical with the same Python and zlib version.
 4. Upload the zip in the [Firefox Add-on Developer Hub](https://addons.mozilla.org/developers/) as a new version of Studydrive Enhancer and choose **On this site**. After Mozilla's review the version is published in the store, and installed copies update through addons.mozilla.org.
-5. Optionally publish a GitHub release for the tag: `gh release create v<version> --generate-notes`
+5. Upload the same zip as a new version of Studydrive Enhancer in the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole). The first upload creates a new item instead; fill in:
+   - its store listing
+   - the **Privacy practices** tab: permission justifications and data usage. Under data usage tick **Website content**, because the extension reads the viewer's PDF and the document title, and **Web history**, because it stores the id of a visited document and sends it to `www.studydrive.net`. Google requires data handled only on the device to be disclosed as well, so the privacy policy's "does not collect" does not mean that no box applies.
+   - the privacy policy URL: `https://github.com/itacentury/StudydriveDownloader/blob/main/PRIVACY.md`
+6. Optionally publish a GitHub release for the tag: `gh release create v<version> --generate-notes`
 
-If Mozilla rejects the version in review, do not re-upload it: AMO refuses a version number it has seen. Fix the issue, bump `version` again and start over at step 1 with a new tag.
+If Mozilla or the Chrome Web Store rejects the version in review, do not re-upload it: AMO refuses a version number it has seen, and both stores must get the same zip for each version. Fix the issue, bump `version` again and start over at step 1 with a new tag.
 
 ## Credits
 
