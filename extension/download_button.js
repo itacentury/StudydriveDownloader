@@ -294,7 +294,8 @@ async function downloadDocument(button) {
     if (button.disabled) return;
     setLoading(button, true);
 
-    // A click can still reach a script that is orphaned in between, whose extension APIs throw
+    // A click can still reach a script that is orphaned in between, whose extension APIs throw.
+    // Keep only the storage call in this try: any other throw would show the wrong message.
     try {
         chrome.storage.local.get(["docId"], async items => {
             try {
