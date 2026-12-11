@@ -49,12 +49,15 @@ def padded(parts: tuple[int, ...], length: int) -> tuple[int, ...]:
 
 
 def min_version_error(
-    version: str, min_version: object, manifest_version: str, manifest_min: str
+    version: str,
+    min_version: object,
+    manifest_version: str,
+    manifest_min: str,
+    manifest_min_parts: tuple[int, ...],
 ) -> str | None:
     """Return why the strict_min_version of an update entry is wrong, or None if it is fine."""
     min_parts: tuple[int, ...] | None = parse_version(min_version)
-    manifest_min_parts: tuple[int, ...] | None = parse_version(manifest_min)
-    if min_parts is None or manifest_min_parts is None:
+    if min_parts is None:
         return (
             f"strict_min_version of {version} must be a version like {manifest_min}, "
             f"found {min_version!r}"
@@ -143,7 +146,7 @@ def main() -> None:
             errors.append(f"version {version} is listed twice")
         seen.add(version)
         min_error: str | None = min_version_error(
-            version, entry_min_version(entry), manifest["version"], manifest_min
+            version, entry_min_version(entry), manifest["version"], manifest_min, manifest_min_parts
         )
         if min_error is not None:
             errors.append(min_error)
