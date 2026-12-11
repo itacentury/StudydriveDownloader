@@ -8,6 +8,7 @@ Browser extension that makes Studydrive usable again: it brings back the downloa
 - Falls back to the preview PDF already loaded by the document viewer when the original file is not available
 - Hides ads and premium promotions on all Studydrive pages:
   - Embedded feed ads
+  - Inline banner ads
   - "Download documents with Premium" promo card
   - "Go Premium" button in the sidebar
   - Fullscreen premium pop-up on document pages
