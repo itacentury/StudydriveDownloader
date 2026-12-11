@@ -71,4 +71,5 @@ The release steps live in the README (_Releasing_); do not duplicate them here. 
   Chrome users load `extension/` unpacked.
 - `PRIVACY.md` is the privacy policy linked from the Chrome Web Store listing. Keep it in step
   with what the extension sends, stores and reads: a change to requests, storage or page access
-  needs a matching change there.
+  needs a matching change there. The listing links it on `main`, so it can describe behavior
+  that is not released yet; update its "Last updated" date with every change.

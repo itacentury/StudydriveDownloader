@@ -1,5 +1,7 @@
 # Privacy Policy
 
+Last updated: 2026-12-11
+
 Studydrive Enhancer is an unofficial browser extension and is not affiliated with Studydrive.
 
 ## Data collection
