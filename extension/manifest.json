@@ -58,6 +58,7 @@
         "storage"
     ],
     "host_permissions": [
-        "*://*.studydrive.net/*"
+        "https://www.studydrive.net/*",
+        "https://cdn.studydrive.net/*"
     ]
 }
