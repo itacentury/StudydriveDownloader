@@ -23,7 +23,8 @@ uv run ruff format --check && uv run ruff check && uv run mypy   # check the Pyt
 uv run build_release.py --dev                              # zip for local testing
 ```
 
-The `python` workflow runs the same ruff and mypy checks in CI. Nothing checks the JS/CSS
+The `python` workflow runs the same ruff and mypy checks in CI, and the `manifest` workflow checks
+that `extension/manifest.json` parses and sets no `update_url`. Nothing checks the JS/CSS
 automatically. Verify an extension change by loading it: build the zip
 with `--dev` and load it through `about:debugging` in Firefox (see README _Development_; the zip
 instead of `manifest.json` is needed under Flatpak/Snap), or load `extension/` unpacked in Chrome.
