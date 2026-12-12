@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "Studydrive Enhancer",
-    "version": "1.4.1",
+    "version": "1.4.2",
     "description": "Re-enables Studydrive download button and hides ads and premium promotions",
     "minimum_chrome_version": "111",
     "browser_specific_settings": {
